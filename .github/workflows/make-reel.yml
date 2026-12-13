@@ -18,7 +18,7 @@ on:
       story:
         description: "Story: [scene] words | [scene] words | ...   (scenes: hill house room living stadium bus heli trophy)"
         required: true
-        default: "[room wake] I woke up at nine, and my alarm never went off. The cup final started at ten. | [house] I grabbed my boots and ran out the door without even brushing my teeth. | [bus] At the bus stop, the driver looked at me, smiled, and drove away. | [hill] The only way left was the giant hill behind town. Nine hundred steps, and the escalator was broken. | [hill run] So I ran. My legs burned and my lungs screamed, but I never stopped. | [living] At the top lived my grandma, sitting on her couch. She smiled and said, the shortcut is behind my house. | [heli] Behind her house was a helicopter. Her old friend was the pilot, and he flew me straight to the stadium. | [stadium play score=2-1] I landed on the pitch with two minutes left, still in my pajamas. We were losing two to one. | [stadium cheer score=3-2] I scored twice, and the whole crowd went crazy. We won three to two! | [trophy] They gave me the trophy, and I gave it to grandma. Best morning ever."
+        default: "[living] It was my birthday, and grandma was acting very strange. She handed me a note that said, find the golden ticket at the stadium. | [house] I grabbed my backpack and ran out the front door, and nobody even said happy birthday. | [bus] The bus came, but the driver shook his head and said, not today, kid. | [hill] So I took the giant hill. Nine hundred steps, and every escalator in town was closed. | [hill run] Huss, huss, huss, huss. I ran faster and faster, and I did not stop once. | [heli] At the top, a helicopter landed right in front of me. The pilot just smiled and pointed up. | [stadium play] We landed in the middle of the stadium, and it was completely empty. I thought it was a joke. | [stadium cheer] Then the lights came on, and ten thousand people jumped up and screamed, happy birthday! | [trophy] Grandma handed me a golden trophy and said, you are the champion of our family. Best day ever."
       target_seconds:
         description: "Length of the reel in seconds (voice is sped up / slowed down to fit, 0 = natural)"
         default: "61"
@@ -619,8 +619,8 @@ jobs:
             c.body.position.set(0, 0, 0); c.body.rotation.set(0, 0, 0); c.head.rotation.set(0, 0, 0);
             let f;
             switch (type) {
-              case 'walk': f = t * 6.5 * k; c.lL.rotation.x = s(f) * 0.75; c.lR.rotation.x = -s(f) * 0.75; c.aL.rotation.x = -s(f) * 0.6; c.aR.rotation.x = s(f) * 0.6; c.body.position.y = Math.abs(s(f)) * 0.14; break;
-              case 'run': f = t * 11 * k; c.lL.rotation.x = s(f) * 1.15; c.lR.rotation.x = -s(f) * 1.15; c.aL.rotation.x = -s(f) * 1.1; c.aR.rotation.x = s(f) * 1.1;
+              case 'walk': f = t * 8.6 * k; c.lL.rotation.x = s(f) * 0.75; c.lR.rotation.x = -s(f) * 0.75; c.aL.rotation.x = -s(f) * 0.6; c.aR.rotation.x = s(f) * 0.6; c.body.position.y = Math.abs(s(f)) * 0.14; break;
+              case 'run': f = t * 14.5 * k; c.lL.rotation.x = s(f) * 1.15; c.lR.rotation.x = -s(f) * 1.15; c.aL.rotation.x = -s(f) * 1.1; c.aR.rotation.x = s(f) * 1.1;
                 c.aL.rotation.z = 0.12; c.aR.rotation.z = -0.12; c.body.rotation.x = 0.22; c.body.position.y = Math.abs(s(f)) * 0.35; break;
               case 'sit': c.lL.rotation.x = -Math.PI / 2; c.lR.rotation.x = -Math.PI / 2; c.body.position.y = -1.0; c.aL.rotation.x = -0.5; c.aR.rotation.x = -0.5; c.head.rotation.y = s(t * 1.3) * 0.15; break;
               case 'cheer': f = t * 7 * k; c.aL.rotation.x = -Math.PI + s(f) * 0.35; c.aR.rotation.x = -Math.PI - s(f) * 0.35; c.aL.rotation.z = -0.25; c.aR.rotation.z = 0.25;
@@ -645,7 +645,7 @@ jobs:
 
           // ---- hill: endless staircase with an escalator
           S.hill = () => {
-            const g = new THREE.Group(), N = 100, sh = 0.55, sd = 1.5, sw = 11, th = Math.atan2(sh, sd);
+            const g = new THREE.Group(), N = 130, sh = 0.55, sd = 1.5, sw = 11, th = Math.atan2(sh, sd);
             const L = N * sd / Math.cos(th);
             box(g, 500, 1, 500, 0x5fb847, 0, -0.5, -120);
             for (let i = 0; i < N; i++) {
@@ -673,10 +673,10 @@ jobs:
               p => [p.x + 3, p.y + 9, p.z + 15, p.x + 3, p.y + 3, p.z - 14]
             ];
             return {group: g, sky: SKY, fog: [120, 330], update(t, d, v) {
-              const run = v === 'run' || v === 'sprint'; const sp = run ? 4.4 : 2.4;
+              const run = v === 'run' || v === 'sprint'; const sp = run ? 9.5 : 4.4;
               if (t === 0) { st.base = st.cursor; st.cursor += sp * d; }
               const u = st.base + sp * t;
-              h2.g.position.set(0, sh + u * sh / sd + 0.15, -u); h2.g.rotation.set(0, Math.PI, 0); pose(h2, run ? 'run' : 'walk', t, run ? 1 : 1);
+              h2.g.position.set(0, sh + u * sh / sd + 0.15, -u); h2.g.rotation.set(0, Math.PI, 0); pose(h2, run ? 'run' : 'walk', t, 1);
               riders.forEach((r, i) => { const uu = ((i * 15 + 6 + t * 3.4 + st.base * 0.2) % (L - 20)) + 6; r.g.position.set(7.9 + (i % 2 ? 0.7 : -0.7), 0.1, -uu); pose(r, 'idle', t + i); });
               const k = cams[cutIdx(t, cams.length, 2.4)]; const a = k(h2.g.position); look(...a, 62);
             }};
@@ -706,12 +706,12 @@ jobs:
               const open = smooth((t - 0.15) / 0.5);
               door.rotation.y = -open * 1.7;
               const t0 = 0.55; const w = Math.max(0, t - t0);
-              const z = 1.2 + w * 3.2, x = Math.sin(w * 0.6) * 0.8;
+              const z = 1.2 + w * 5.2, x = Math.sin(w * 0.9) * 0.8;
               hero.g.position.set(x, 0.0, z); hero.g.rotation.y = 0;
               hero.g.visible = t > t0 - 0.2;
               const wavePhase = d > 4 && t > d - 2.2;
               pose(hero, wavePhase ? 'wave' : 'walk', t);
-              if (wavePhase) hero.g.position.set(x, 0, 1.2 + (d - 2.2 - t0) * 3.2);
+              if (wavePhase) hero.g.position.set(x, 0, 1.2 + (d - 2.2 - t0) * 5.2);
               const k = cams[cutIdx(t, cams.length, 2.3)]; look(...k(hero.g.position), 60);
             }};
           };
@@ -827,7 +827,7 @@ jobs:
               const cheer = v === 'cheer' || v === 'goal';
               let hp;
               if (!cheer) {
-                const a = t * 0.55; hp = {x: Math.sin(a) * 9, z: 14 - t * 5.4};
+                const a = t * 0.8; hp = {x: Math.sin(a) * 9, z: 20 - t * 8.5};
                 hero.g.position.set(hp.x, 0, hp.z); hero.g.rotation.y = Math.PI; pose(hero, 'run', t);
                 mates.forEach((m, i) => { m.g.position.set(-12 + i * 8 + Math.sin(t * 1.1 + i) * 3, 0, hp.z + 10 + i * 4); m.g.rotation.y = Math.PI; pose(m, 'run', t + i); });
                 foes.forEach((m, i) => { m.g.position.set(-14 + i * 7 + Math.cos(t * 1.3 + i) * 3, 0, hp.z - 8 - i * 3 + Math.sin(t) * 3); m.g.rotation.y = 0; pose(m, 'run', t + i * 2); });
