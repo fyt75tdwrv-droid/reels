@@ -5,6 +5,8 @@ name: Make reel
 # Upload this file as  .github/workflows/make-reel.yml  and nothing else.
 # Then: Actions -> Make reel -> Run workflow -> fill in your story -> download "reel".
 #
+# Every reel starts with "In this town," (the intro box) - write your first line to follow it.
+#
 # HOW TO WRITE THE STORY (one line in the box, shots separated by  |  ):
 #   [scene variant key=value] words that get spoken | [scene] next shot's words | ...
 #
@@ -17,9 +19,12 @@ on:
   workflow_dispatch:
     inputs:
       story:
-        description: "Story: [scene] words | [scene] words | ...   (scenes: street house room living stadium bus heli trophy hill)"
+        description: "Story (it automatically starts with the intro): [scene] words | [scene] words | ...   (scenes: street house room living stadium bus heli trophy hill)"
         required: true
-        default: "[house dog=1] I opened the front door to get the newspaper, and my dog Max shot past me like a rocket. | [street run dog=1] I chased him down the street, past the shops, the cars, and a very confused mailman. | [street run dog=1] Huss, huss, huss, huss. Max was fast, but I was not giving up. | [bus dog=1] He ran straight past the bus stop, and a whole line of people just stared at us. | [stadium play dog=1] Then he ran through the stadium gate and onto the pitch, in the middle of the cup final. | [stadium play dog=1] The ball rolled to his feet, and he kicked it with his nose straight into the goal. | [stadium cheer dog=1] Ten thousand people jumped up and screamed, and the referee did not know what to do. | [living] Back home, grandma said, that dog is the best player this town has ever seen. | [trophy dog=1] They gave Max a golden trophy, and he was the happiest dog in the world."
+        default: "[room wake] everybody wakes up early on cup final day, except me. My alarm was broken, my phone was dead, and the final started in ten minutes. | [house] I grabbed my goalkeeper gloves and ran out the door in my pajamas. | [street run] Huss, huss, huss, huss. I flew past the bakery, the pizza shop, and a very confused mailman. | [street run] A kid on a skateboard tried to race me, and he lost. Cars honked, people screamed, and a grandma on a bench yelled, run faster, kid. | [bus] The bus was waiting at the stop, but the driver looked at me, smiled, and drove away. | [bus] Everyone on board waved at me like it was a parade. | [living] I ran straight through grandma's house, and she was drinking tea on the couch. She said, the shortcut is in the backyard. | [heli] In the backyard was a helicopter. Her old friend was the pilot, and he never asks questions. | [stadium play] We landed on the pitch right as the penalty shootout started. Our goalkeeper had no gloves. | [stadium play] I put on my gloves and jumped to the left. Save. Then to the right. Save. The crowd went quiet. Even the birds stopped singing. | [stadium cheer] The last shot hit the post, and ten thousand people jumped up and screamed. | [trophy] They gave me the golden trophy, and the coach cried like a baby. | [street] Now everybody in this town remembers their gloves, except me. | [house] Today I forgot my shoes."
+      intro:
+        description: "Opening words said at the start of every reel (leave empty for none)"
+        default: "In this town,"
       target_seconds:
         description: "Length of the reel in seconds (voice is sped up / slowed down to fit, 0 = natural)"
         default: "61"
@@ -345,7 +350,8 @@ jobs:
               ap.add_argument("--footage", default="footage", help="folder with your own clips (footage mode)")
               ap.add_argument("--out", default="out/reel.mp4")
               ap.add_argument("--voice", default="en-US-AndrewNeural")
-              ap.add_argument("--rate", default="+8%", help="speech speed, e.g. +10%% or -5%%")
+              ap.add_argument("--rate", default="+20%", help="speech speed, e.g. +10%% or -5%%")
+              ap.add_argument("--intro", default="In this town,", help="opening words put in front of the story (empty = none)")
               ap.add_argument("--target-seconds", type=float, default=0,
                               help="stretch/squeeze the voiceover to this length (e.g. 61)")
               ap.add_argument("--music")
@@ -375,6 +381,11 @@ jobs:
               shots = parse_story(Path(a.story).read_text(encoding="utf-8"))
               if not shots:
                   sys.exit("the story file is empty")
+              if a.intro.strip() and not a.audio:
+                  t0 = shots[0]["text"]
+                  if t0[:1].isupper() and not re.match(r"I\b", t0) and t0[1:2].islower():
+                      t0 = t0[0].lower() + t0[1:]
+                  shots[0]["text"] = a.intro.strip() + " " + t0
               tagged = any(s["scene"] for s in shots)
               if tagged:
                   last = None
@@ -1131,13 +1142,14 @@ jobs:
         env:
           STORY: ${{ inputs.story }}
           STORY_FILE: ${{ inputs.story_file }}
+          INTRO: ${{ inputs.intro }}
           TARGET: ${{ inputs.target_seconds }}
           VOICE: ${{ inputs.voice }}
           AUDIO: ${{ inputs.audio }}
           MUSIC: ${{ inputs.music }}
         run: |
           if [ -n "$STORY_FILE" ]; then cp "$STORY_FILE" story.txt; else printf '%s' "$STORY" | tr '|' '\n' > story.txt; fi
-          args=(--story story.txt --out out/reel.mp4 --voice "$VOICE" --target-seconds "$TARGET")
+          args=(--story story.txt --out out/reel.mp4 --voice "$VOICE" --target-seconds "$TARGET" --intro "$INTRO")
           if [ -n "$AUDIO" ]; then args+=(--audio "$AUDIO"); fi
           if [ -n "$MUSIC" ]; then args+=(--music "$MUSIC"); fi
           python make_reel.py "${args[@]}"
@@ -1147,3 +1159,4 @@ jobs:
           name: reel
           path: out/reel.mp4
           retention-days: 14
+        
