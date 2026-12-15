@@ -519,16 +519,26 @@ jobs:
           const qs = new URLSearchParams(location.search);
           const W = +qs.get('w') || 720, H = +qs.get('h') || 1280;
           const canvas = document.getElementById('c');
+          THREE.ColorManagement.legacyMode = false;
           const renderer = new THREE.WebGLRenderer({canvas, antialias: true, preserveDrawingBuffer: true});
           renderer.setSize(W, H, false);
+          renderer.outputEncoding = THREE.sRGBEncoding;
+          renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          renderer.toneMappingExposure = 0.92;
+          renderer.shadowMap.enabled = true;
+          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
           const scene = new THREE.Scene();
           const camera = new THREE.PerspectiveCamera(58, W / H, 0.1, 700);
-          const hemi = new THREE.HemisphereLight(0xffffff, 0x9aaa88, 0.8);
+          const hemi = new THREE.HemisphereLight(0xdfeeff, 0x8a9a70, 0.8);
           scene.add(hemi);
-          const sun = new THREE.DirectionalLight(0xffffff, 0.4);
+          const sun = new THREE.DirectionalLight(0xfff1d6, 2.3);
+          sun.castShadow = true;
+          sun.shadow.mapSize.set(2048, 2048);
+          const SC = sun.shadow.camera; SC.left = -42; SC.right = 42; SC.top = 42; SC.bottom = -42; SC.near = 1; SC.far = 260;
+          sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.25; sun.shadow.radius = 3;
+          scene.add(sun); scene.add(sun.target);
+          const SUNDIR = new THREE.Vector3(0.38, 0.55, 0.62).normalize();   // direction towards the sun
           const cloudMats = [];
-          sun.position.set(30, 60, 40);
-          scene.add(sun);
 
           // ---------------------------------------------------------------- helpers
           let seed = 7;
@@ -547,7 +557,7 @@ jobs:
           function canvasTex(w, h, draw) {
             const c = document.createElement('canvas'); c.width = w; c.height = h;
             const g = c.getContext('2d'); draw(g, w, h);
-            const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+            const t = new THREE.CanvasTexture(c); t.anisotropy = 4; t.encoding = THREE.sRGBEncoding; return t;
           }
           const texMat = t => new THREE.MeshLambertMaterial({map: t});
           const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -565,9 +575,7 @@ jobs:
             box(g, 14, 3, 6, m, 0, 0, 0); box(g, 8, 3, 5, m, 3, 2.4, 0); box(g, 8, 2.5, 5, m, -4, 1.8, 0.5);
             p.add(g); return g;
           }
-          function clouds(p, n, spread, y0 = 55, zc = -80) {
-            for (let i = 0; i < n; i++) cloud(p, (rnd() - 0.5) * spread, y0 + rnd() * 25, zc - rnd() * spread * 0.6, 0.8 + rnd());
-          }
+          function clouds() {}
           function sign(p, text, w, h, x, y, z, bg = '#ffffff', fg = '#c0272d', ry = 0) {
             const t = canvasTex(512, Math.round(512 * h / w), (g, cw, ch) => {
               g.fillStyle = bg; g.fillRect(0, 0, cw, ch); g.strokeStyle = fg; g.lineWidth = 10; g.strokeRect(8, 8, cw - 16, ch - 16);
@@ -624,7 +632,7 @@ jobs:
             if (o.cap) { box(body, 1.6, 0.5, 1.5, o.cap, 0, 5.55, 0); box(body, 1.6, 0.14, 0.9, o.cap, 0, 5.35, 1.0); }
             if (o.pack) { box(body, 1.5, 1.9, 0.75, 0xd8262d, 0, 3.2, -0.88); box(body, 1.1, 0.7, 0.3, 0x2b4fa0, 0, 2.7, -1.3); }
             const sh = new THREE.Mesh(new THREE.CircleGeometry(1.5, 14), new THREE.MeshBasicMaterial({color: 0, transparent: true, opacity: 0.22}));
-            sh.rotation.x = -Math.PI / 2; sh.position.y = 0.04; g.add(sh);
+            sh.rotation.x = -Math.PI / 2; sh.position.y = 0.04; sh.userData.blob = true; g.add(sh);
             g.scale.setScalar(o.scale);
             return {g, body, lL, lR, aL, aR, head, o};
           }
@@ -652,6 +660,50 @@ jobs:
           const FOE = (n, over = {}) => makeChar(Object.assign({shirt: 0x1d3f8f, pants: 0x1d3f8f, sock: 0xf2c200, number: String(n), skin: pick([0xf1c27d, 0xc68642, 0xffdbac]), hair: pick([0x3b2a1a, 0x222222, 0xe8b04a])}, over));
           const GRANNY = () => makeChar({shirt: 0xe58bb0, pants: 0x7a4a9c, hair: 0xf2f2f2, hairStyle: 'old', skin: 0xf3d2b3, shoes: 0x553322});
 
+
+          // ---------------------------------------------------------------- sky, textures
+          const skyMat = new THREE.ShaderMaterial({
+            side: THREE.BackSide, depthWrite: false, fog: false,
+            uniforms: {top: {value: new THREE.Color()}, mid: {value: new THREE.Color()}, hor: {value: new THREE.Color()}, sunCol: {value: new THREE.Color()}, sunDir: {value: SUNDIR.clone()}},
+            vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+            fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 hor; uniform vec3 sunCol; uniform vec3 sunDir; varying vec3 vD;' +
+              'void main(){ float h = clamp(vD.y, 0.0, 1.0); vec3 c = mix(hor, mid, smoothstep(0.0, 0.22, h)); c = mix(c, top, smoothstep(0.18, 0.85, h));' +
+              ' float s = max(dot(normalize(vD), normalize(sunDir)), 0.0); c += sunCol * (pow(s, 900.0) * 6.0 + pow(s, 24.0) * 0.55 + pow(s, 4.0) * 0.12);' +
+              ' gl_FragColor = vec4(c, 1.0);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}'
+          });
+          const skyDome = new THREE.Mesh(new THREE.SphereGeometry(460, 24, 16), skyMat); skyDome.renderOrder = -10; scene.add(skyDome);
+          const skyG = new THREE.Group(); scene.add(skyG);
+          const cloudTex = [0, 1, 2].map(k => canvasTex(512, 256, (g, w, h) => {
+            g.clearRect(0, 0, w, h);
+            const blobs = [[0.2, 0.62, 0.17], [0.34, 0.5, 0.22], [0.5, 0.42, 0.25], [0.66, 0.5, 0.21], [0.8, 0.62, 0.16], [0.5, 0.66, 0.3]];
+            blobs.forEach(([x, y, r], i) => { const rr = r * w * (0.85 + ((i * 7 + k * 3) % 5) * 0.06); const gr = g.createRadialGradient(x * w, y * h, 0, x * w, y * h, rr);
+              gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x * w, y * h, rr, 0, 7); g.fill(); });
+            const sh = g.createLinearGradient(0, h * 0.5, 0, h); sh.addColorStop(0, 'rgba(150,175,215,0)'); sh.addColorStop(1, 'rgba(150,175,215,0.35)'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = sh; g.fillRect(0, 0, w, h);
+          }));
+          const skySprites = [];
+          for (let i = 0; i < 26; i++) {
+            const m = new THREE.SpriteMaterial({map: cloudTex[i % 3], transparent: true, depthWrite: false, fog: false, opacity: 0.96});
+            const sp = new THREE.Sprite(m); const a = rnd() * Math.PI * 2, r = 340 + rnd() * 70, y = 45 + rnd() * 130; const sc = 120 + rnd() * 130;
+            sp.position.set(Math.cos(a) * r, y, Math.sin(a) * r); sp.scale.set(sc, sc * 0.5, 1); skyG.add(sp); skySprites.push(m);
+          }
+          const starGeo = new THREE.BufferGeometry(); { const p = []; for (let i = 0; i < 700; i++) { const a = rnd() * 6.283, e = Math.acos(rnd() * 0.95 + 0.04); p.push(Math.sin(e) * Math.cos(a) * 430, Math.cos(e) * 430, Math.sin(e) * Math.sin(a) * 430); } starGeo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); }
+          const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({color: 0xffffff, size: 2.4, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.9})); scene.add(stars);
+          const moonTex = canvasTex(256, 256, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,240,1)'); gr.addColorStop(0.28, 'rgba(255,255,235,1)'); gr.addColorStop(0.34, 'rgba(210,225,255,0.5)'); gr.addColorStop(1, 'rgba(180,200,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+          const moon = new THREE.Sprite(new THREE.SpriteMaterial({map: moonTex, transparent: true, depthWrite: false, fog: false})); moon.scale.set(80, 80, 1); scene.add(moon);
+          const SKYS = {
+            day: {top: 0x2a74d8, mid: 0x69b2f0, hor: 0xd6ecff, sun: 0xfff0c4, hemiSky: 0xdfeeff, hemiGnd: 0x8a9a70, hemi: 0.62, sunI: 1.9, sunC: 0xfff1d6, cloud: 0xffffff},
+            night: {top: 0x040817, mid: 0x0a1536, hor: 0x24336a, sun: 0x000000, hemiSky: 0x8fa6ff, hemiGnd: 0x1c2442, hemi: 0.75, sunI: 0.7, sunC: 0x9db4ff, cloud: 0x2c3560}
+          };
+          function noiseTex(base, vary, rep, lines) {
+            const t = canvasTex(256, 256, (g, w, h) => {
+              g.fillStyle = css(base); g.fillRect(0, 0, w, h);
+              for (let i = 0; i < 1800; i++) { const v = (rnd() - 0.5) * vary; const c = ((base >> 16) & 255) + v, d = ((base >> 8) & 255) + v, e = (base & 255) + v * 0.7; g.fillStyle = `rgb(${clamp(c, 0, 255) | 0},${clamp(d, 0, 255) | 0},${clamp(e, 0, 255) | 0})`; g.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 3, 2 + rnd() * 3); }
+              if (lines) { g.strokeStyle = 'rgba(0,0,0,0.16)'; g.lineWidth = 2; for (let y = 0; y <= h; y += h / lines) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } g.strokeStyle = 'rgba(0,0,0,0.08)'; for (let y = 0; y < h; y += h / lines) { const off = rnd() * w; g.beginPath(); g.moveTo(off, y); g.lineTo(off, y + h / lines); g.stroke(); } }
+            });
+            t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); return t;
+          }
+          const matMap = (tex) => new THREE.MeshLambertMaterial({map: tex});
+          const grassTex = () => noiseTex(0x6cbf4a, 26, 90);
           // ---------------------------------------------------------------- town helpers
           const wrap = (v, span) => ((v % span) + span) % span - span / 2;
           const WALLS = [0xf2e6d0, 0xe9eef2, 0xf3d9c8, 0xd9e8d2, 0xf0e0a8, 0xcfe0ee, 0xf2cfcf];
@@ -659,7 +711,7 @@ jobs:
           const PEDCOL = () => ({shirt: pick([0xf08a24, 0x6db6f0, 0x49b36b, 0x8f5bd6, 0xe35d6a, 0xf2c200, 0xffffff, 0x2f3b52]), pants: pick([0x222222, 0x35507a, 0x5a4636, 0x7a7a7a]), hair: pick([0x3b2a1a, 0xe8b04a, 0x222222, 0x8a4b1f, 0xcfcfcf]), skin: pick([0xf1c27d, 0xc68642, 0xffdbac, 0x8d5524]), scale: 0.88 + rnd() * 0.12});
 
           function makeDog(o) {
-            o = Object.assign({fur: 0xc98a4b, belly: 0xf3e2c0, ear: 0x7a4a22, scale: 1.1}, o);
+            o = Object.assign({fur: 0xc98a4b, belly: 0xf3e2c0, ear: 0x7a4a22, scale: 0.78}, o);
             const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
             box(body, 1.5, 1.4, 3.1, o.fur, 0, 2.0, 0); box(body, 1.0, 0.9, 0.2, o.belly, 0, 1.9, 1.55);
             const head = new THREE.Group(); head.position.set(0, 2.9, 1.9); body.add(head);
@@ -671,7 +723,7 @@ jobs:
             const leg = (x, z) => { const p = new THREE.Group(); p.position.set(x, 1.4, z); body.add(p); box(p, 0.5, 1.4, 0.5, o.fur, 0, -0.7, 0); box(p, 0.54, 0.25, 0.65, o.belly, 0, -1.3, 0.06); return p; };
             const legs = [leg(-0.5, 1.1), leg(0.5, 1.1), leg(-0.5, -1.1), leg(0.5, -1.1)];
             const sh = new THREE.Mesh(new THREE.CircleGeometry(1.7, 14), new THREE.MeshBasicMaterial({color: 0, transparent: true, opacity: 0.22}));
-            sh.rotation.x = -Math.PI / 2; sh.position.y = 0.04; g.add(sh);
+            sh.rotation.x = -Math.PI / 2; sh.position.y = 0.04; sh.userData.blob = true; g.add(sh);
             g.scale.setScalar(o.scale);
             return {g, body, head, tail, legs};
           }
@@ -755,8 +807,8 @@ jobs:
           function street(g, o) {
             o = Object.assign({len: 260, R: 7, sw: 5, far: 'shops', near: 'houses', lanes: [1, -1], ncars: 7, npeds: 9, skip: null, clear: null}, o);
             const R = o.R, sw = o.sw, len = o.len, S2 = new THREE.Group(); g.add(S2);
-            box(S2, len + 400, 1, 420, 0x6cbf4a, 0, -0.55, 0);
-            box(S2, len, 0.2, 2 * R, 0x45484e, 0, 0, 0);
+            { const gt2 = noiseTex(0x6cbf4a, 28, 120); box(S2, len + 400, 1, 420, matMap(gt2), 0, -0.55, 0); }
+            { const at = noiseTex(0x4a4d53, 22, 1); at.repeat.set(len / 12, 2 * R / 12); box(S2, len, 0.2, 2 * R, matMap(at), 0, 0, 0); }
             for (let x = -len / 2; x < len / 2; x += 8) box(S2, 3.6, 0.04, 0.35, 0xf2f2f2, x, 0.11, 0);
             [-1, 1].forEach(s => {
               box(S2, len, 0.04, 0.25, 0xf2f2f2, 0, 0.11, s * (R - 0.8));
@@ -875,22 +927,73 @@ jobs:
           // ---- room: bedroom, wake up
           S.room = () => {
             const g = new THREE.Group();
-            box(g, 40, 1, 40, 0xc8955a, 0, -0.5, 0);
-            box(g, 40, 22, 1, 0x8ec9ee, 0, 11, -12.5);
-            box(g, 1, 22, 40, 0xf2f2f2, -14, 11, 0);
-            box(g, 0.4, 7, 6, 0xffffff, -13.4, 11, -2); box(g, 0.2, 6, 5, 0xfff3b0, -13.3, 11, -2);
+            const floorT = noiseTex(0xc8955a, 20, 5, 6); floorT.repeat.set(3, 3);
+            const fl = box(g, 40, 1, 40, matMap(floorT), 0, -0.5, 0);
+            const wallT = noiseTex(0x9fd0ee, 8, 6); wallT.repeat.set(6, 4);
+            box(g, 40, 22, 1, matMap(wallT), 0, 11, -12.5);
+            const wallL = noiseTex(0xf4eadb, 6, 6); wallL.repeat.set(6, 4);
+            box(g, 1, 22, 40, matMap(wallL), -14, 11, 0);
+            // baseboards + ceiling-line trim
+            box(g, 40, 1, 0.5, 0xffffff, 0, 0.5, -11.8); box(g, 0.5, 1, 40, 0xffffff, -13.3, 0.5, 0);
+            box(g, 40, 0.5, 0.5, 0xffffff, 0, 21.5, -11.8);
+            // window on left wall with sky view (day + night)
+            const skyD = canvasTex(256, 256, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#4aa3f0'); gr.addColorStop(1, '#bfe6ff'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+              c.fillStyle = 'rgba(255,255,255,.95)'; [[60, 80, 36], [100, 90, 30], [170, 60, 28], [200, 70, 22]].forEach(([x, y, r]) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); });
+              c.fillStyle = '#5db548'; c.fillRect(0, 200, w, 56); c.fillStyle = '#3f9e3a'; c.beginPath(); c.arc(70, 205, 26, 0, 7); c.fill(); c.beginPath(); c.arc(190, 208, 20, 0, 7); c.fill(); });
+            const skyN = canvasTex(256, 256, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#050a22'); gr.addColorStop(1, '#2a3a78'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+              c.fillStyle = '#fff'; for (let i = 0; i < 40; i++) c.fillRect(Math.random() * w, Math.random() * 190, 2, 2);
+              c.fillStyle = '#fff6c8'; c.beginPath(); c.arc(170, 70, 22, 0, 7); c.fill(); c.fillStyle = '#2a3a78'; c.beginPath(); c.arc(180, 64, 20, 0, 7); c.fill();
+              c.fillStyle = '#10183c'; c.fillRect(0, 205, w, 51); c.fillStyle = '#ffd36a'; [[30, 220], [90, 230], [150, 218], [210, 228]].forEach(([x, y]) => c.fillRect(x, y, 8, 8)); });
+            const win = new THREE.Group(); win.position.set(-13.35, 11.5, -3); g.add(win);
+            const wD = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 8.6), new THREE.MeshBasicMaterial({map: skyD})); wD.rotation.y = Math.PI / 2; wD.position.x = 0.05; win.add(wD);
+            const wN = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 8.6), new THREE.MeshBasicMaterial({map: skyN})); wN.rotation.y = Math.PI / 2; wN.position.x = 0.06; win.add(wN);
+            box(win, 0.5, 0.6, 7.8, 0xffffff, 0.3, 4.6, 0); box(win, 0.5, 0.6, 7.8, 0xffffff, 0.3, -4.6, 0);
+            box(win, 0.5, 9.6, 0.6, 0xffffff, 0.3, 0, 3.6); box(win, 0.5, 9.6, 0.6, 0xffffff, 0.3, 0, -3.6);
+            box(win, 0.4, 0.4, 7, 0xffffff, 0.35, 0, 0); box(win, 0.4, 9, 0.4, 0xffffff, 0.35, 0, 0);
+            box(win, 1.2, 0.5, 8.6, 0xf2f2f2, 0.6, -5.0, 0);
+            // curtains
+            const curC = 0xe8506a;
+            box(win, 0.7, 10, 2.2, curC, 0.55, 0.2, 4.6); box(win, 0.7, 10, 2.2, curC, 0.55, 0.2, -4.6); box(win, 0.5, 0.5, 11.5, 0x6b4a2b, 0.5, 5.4, 0);
+            // posters / pictures on back wall
             box(g, 6, 3.4, 0.4, 0xff8a2b, 5, 12, -11.9);
-            box(g, 14, 0.3, 11, 0xffffff, 6, 0.0, 6);
-            // bed along z, headboard at -z
+            const pTex = canvasTex(128, 128, (c, w, h) => { c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffd60a'; c.beginPath(); c.arc(64, 54, 26, 0, 7); c.fill(); c.fillStyle = '#4caf50'; c.fillRect(8, 86, 112, 34); c.fillStyle = '#e53935'; c.fillRect(30, 70, 12, 20); });
+            box(g, 5, 5, 0.3, 0x6b4a2b, -4, 15, -11.9); const pc = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2), new THREE.MeshLambertMaterial({map: pTex})); pc.position.set(-4, 15, -11.7); g.add(pc);
+            box(g, 4, 3, 0.3, 0x2b6fd6, 1, 17, -11.9); box(g, 3.4, 2.4, 0.3, 0xffd60a, 1, 17, -11.8);
+            // rug
+            box(g, 14, 0.3, 11, 0xffffff, 6, 0.0, 6); box(g, 12, 0.35, 9, 0xff6f91, 6, 0.02, 6); box(g, 8, 0.4, 5, 0xffd166, 6, 0.04, 6);
+            // bed
             const bed = new THREE.Group(); bed.position.set(-4, 0, -2); g.add(bed);
             box(bed, 8, 1.6, 15, 0xb7794a, 0, 0.8, 0);
             box(bed, 7.4, 1.2, 14.4, 0xffffff, 0, 2.2, 0);
             box(bed, 8, 4, 0.8, 0xb7794a, 0, 2.6, -7.6);
-            box(bed, 4, 0.8, 2.2, 0xffffff, 0, 3.1, -5.6);
+            box(bed, 3.2, 0.8, 2.2, 0xffffff, -1.7, 3.1, -5.6); box(bed, 3.2, 0.8, 2.2, 0xffe3ec, 1.7, 3.1, -5.6);
             const blanket = box(bed, 7.6, 0.5, 8, 0x2b6fd6, 0, 3.0, 2.7);
+            box(bed, 7.7, 0.55, 0.9, 0xffffff, 0, 3.0, -1.5);
             const hero = makeChar({shirt: 0x6db6f0, hair: 0xe8b04a, face: 'sleep'}); bed.add(hero.g);
+            // nightstand + lamp + alarm clock
+            const ns = new THREE.Group(); ns.position.set(2.6, 0, -9.6); g.add(ns);
+            box(ns, 3.4, 3.4, 3, 0xa8683a, 0, 1.7, 0); box(ns, 3.0, 0.15, 0.2, 0x5a3a20, 0, 2.6, 1.55); box(ns, 3.0, 0.15, 0.2, 0x5a3a20, 0, 1.1, 1.55);
+            box(ns, 0.4, 1.2, 0.4, 0x444444, -0.8, 4.0, 0); box(ns, 1.8, 1.4, 1.8, 0xfff1b0, -0.8, 5.2, 0);
+            const clk = canvasTex(128, 64, (c, w, h) => { c.fillStyle = '#111'; c.fillRect(0, 0, w, h); c.fillStyle = '#ff3b30'; c.font = 'bold 44px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('3:00', w / 2, h / 2 + 2); });
+            box(ns, 1.8, 1, 0.8, [mat(0x333333), mat(0x333333), mat(0x333333), mat(0x333333), new THREE.MeshBasicMaterial({map: clk}), mat(0x333333)], 0.9, 4.0, 0.5);
+            // desk with monitor + chair
+            const desk = new THREE.Group(); desk.position.set(9, 0, -8.6); g.add(desk);
+            box(desk, 9, 0.5, 4, 0xd8a468, 0, 5, 0); [[-4.2, -1.7], [4.2, -1.7], [-4.2, 1.7], [4.2, 1.7]].forEach(([x, z]) => box(desk, 0.5, 5, 0.5, 0x8a5a2e, x, 2.5, z));
+            box(desk, 4.4, 2.8, 0.3, 0x111111, 0, 7.2, -1); box(desk, 3.9, 2.3, 0.35, 0x39a0ff, 0, 7.2, -0.85); box(desk, 0.6, 1.0, 0.6, 0x333333, 0, 5.8, -1);
+            box(desk, 3, 0.25, 1.1, 0xeeeeee, 0, 5.35, 1); box(desk, 0.8, 0.3, 1.2, 0x333333, 2.6, 5.4, 1);
+            box(desk, 1.1, 1.5, 1.1, 0xff7043, -3.4, 5.9, -1); box(desk, 0.8, 0.8, 0.8, 0x43a047, -3.4, 6.9, -1);
+            box(desk, 3.6, 0.5, 3.6, 0xe53935, 0.5, 3.1, 4); box(desk, 3.6, 3, 0.5, 0xe53935, 0.5, 5, 5.7); box(desk, 0.5, 3, 0.5, 0x333333, 0.5, 1.5, 4);
+            // bookshelf with colourful books
+            const sh = new THREE.Group(); sh.position.set(-10.6, 0, -11); g.add(sh);
+            box(sh, 6, 10, 1.6, 0x8a5a2e, 0, 5, 0);
+            [1.4, 4.2, 7].forEach((y, i) => { box(sh, 5.2, 2.3, 1.2, 0x2e1d10, 0, y + 1.1, 0.25); const cols = [0xe53935, 0x1e88e5, 0xfdd835, 0x43a047, 0x8e24aa, 0xfb8c00, 0x00acc1]; for (let k = 0; k < 7; k++) box(sh, 0.55, 1.4 + ((k * 7 + i * 3) % 5) * 0.15, 0.9, cols[(k + i * 2) % 7], -2.2 + k * 0.7, y + 0.7 + 0.2, 0.55); });
+            // plant + toy + ball
+            const pl = new THREE.Group(); pl.position.set(11.5, 0, 3); g.add(pl); box(pl, 2.2, 2.4, 2.2, 0xc4572a, 0, 1.2, 0);
+            const lf = new THREE.Mesh(new THREE.IcosahedronGeometry(2, 0), new THREE.MeshLambertMaterial({color: 0x43a047, flatShading: true})); lf.position.y = 4; pl.add(lf);
+            box(g, 1.2, 1.2, 1.2, 0xff5252, 3, 0.8, 8); box(g, 1.2, 1.2, 1.2, 0x448aff, 4.3, 0.8, 8.4); box(g, 1.2, 1.2, 1.2, 0xffeb3b, 3.6, 2, 8.2);
             const cams = [p => [9, 11, 10, -4, 3, -2], p => [-4, 14, 14, -4, 2, -3], p => [6, 7, 3, -4, 3.6, -4.5], p => [-4, 7, 14, -4, 3.5, -4]];
-            return {group: g, sky: 0xcfe9ff, fog: [200, 400], update(t, d) {
+            return {group: g, sky: 0xcfe9ff, fog: [200, 400], update(t, d, v, pr) {
+              const nt = !!(pr && pr.night); wD.visible = !nt; wN.visible = nt;
               const wake = clamp((t - Math.min(d * 0.45, 1.8)) / 0.8, 0, 1); const e = smooth(wake);
               hero.g.position.set(0, lerp(2.9, 2.35, e), lerp(0, -2.4, e));
               hero.g.rotation.x = lerp(-Math.PI / 2, -0.04, e);
@@ -1109,7 +1212,7 @@ jobs:
             [-1.2, 1.2].forEach(x => { const h = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.12, 6, 10), gold); h.position.set(x, 1.5, 0); trophy.add(h); });
             const hero = KIT(9, {}); g.add(hero.g);
             const m2 = KIT(2, {}); g.add(m2.g); const m3 = KIT(5, {}); g.add(m3.g);
-            const dog = makeDog({scale: 1.25}); g.add(dog.g); box(dog.head, 0.9, 0.9, 0.3, 0xffd02b, 0, -1.0, 0.5);
+            const dog = makeDog({scale: 0.95}); g.add(dog.g); box(dog.head, 0.9, 0.9, 0.3, 0xffd02b, 0, -1.0, 0.5);
             const granny = GRANNY(); g.add(granny.g);
             const conf = []; for (let i = 0; i < 90; i++) { const m = box(g, 0.5, 0.08, 0.5, pick([0xf2c200, 0xd8262d, 0x2b6fd6, 0x49b36b, 0xffffff, 0xff8a2b]), 0, -50, 0); conf.push({m, x: (rnd() - 0.5) * 36, z: (rnd() - 0.5) * 18, ph: rnd() * 5, sp: 3 + rnd() * 3}); }
             clouds(g, 8, 260, 60, -90);
@@ -1134,20 +1237,27 @@ jobs:
             if (t === 0) { gBase += gPrev; gPrev = d; }
             const gt = gBase + t;
             if (!S[name]) throw new Error('unknown scene: ' + name);
-            if (!built[name]) { built[name] = S[name](); built[name].group.visible = false; scene.add(built[name].group); }
+            if (!built[name]) { built[name] = S[name](); built[name].group.visible = false; scene.add(built[name].group);
+              built[name].group.traverse(o => { if (!o.isMesh) return; if (o.userData.blob) { o.visible = false; return; }
+                const bm = o.material && (o.material.type === 'MeshBasicMaterial'); o.castShadow = !bm && !(o.material && o.material.transparent); o.receiveShadow = !bm; }); }
             if (active !== name) {
               if (active) built[active].group.visible = false;
               built[name].group.visible = true; active = name;
-              scene.background = new THREE.Color(built[name].sky || SKY);
-              scene.fog = new THREE.Fog(built[name].sky || SKY, built[name].fog[0], built[name].fog[1]);
+              scene.fog = new THREE.Fog(0xd6ecff, built[name].fog[0] * 0.8, built[name].fog[1] * 1.15);
             }
             const night = !!(params && params.night);
-            const skyc = night ? 0x0a1233 : (built[name].sky || SKY);
-            scene.background.set(skyc); scene.fog.color.set(skyc);
-            hemi.intensity = night ? 0.62 : 0.8; hemi.color.set(night ? 0x8fa6ff : 0xffffff); hemi.groundColor.set(night ? 0x2a3350 : 0x9aaa88);
-            sun.intensity = night ? 0.34 : 0.4; sun.color.set(night ? 0xa9bcff : 0xffffff);
-            cloudMats.forEach(m => m.color.set(night ? 0x2c3560 : 0xffffff));
+            const K = night ? SKYS.night : SKYS.day;
+            skyMat.uniforms.top.value.set(K.top); skyMat.uniforms.mid.value.set(K.mid); skyMat.uniforms.hor.value.set(K.hor); skyMat.uniforms.sunCol.value.set(K.sun);
+            scene.background = null; scene.fog.color.set(K.hor);
+            hemi.intensity = K.hemi; hemi.color.set(K.hemiSky); hemi.groundColor.set(K.hemiGnd);
+            sun.intensity = K.sunI; sun.color.set(K.sunC);
+            skySprites.forEach(m => m.color.set(K.cloud)); stars.visible = night; moon.visible = night;
             built[name].update(t, d, variant || '', params || {}, gt);
+            skyDome.position.copy(camera.position); skyG.position.copy(camera.position); skyG.rotation.y = gt * 0.004; stars.position.copy(camera.position);
+            moon.position.copy(camera.position).addScaledVector(SUNDIR, 400);
+            const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
+            const tg = camera.position.clone().addScaledVector(fwd, 20); tg.y = Math.max(0, Math.min(tg.y, 12));
+            sun.target.position.copy(tg); sun.position.copy(tg).addScaledVector(SUNDIR, 120); sun.target.updateMatrixWorld();
             renderer.render(scene, camera);
             return canvas.toDataURL('image/jpeg', 0.9).split(',')[1];
           };
