@@ -13,6 +13,7 @@ name: Make reel
 # Scenes:   street  house  room  living  stadium  bus  heli  trophy  hill
 # Variants: street run | hill run | room wake | stadium play / cheer (score=3-2)
 # Add  dog=1  to house / street / bus / stadium / trophy shots to bring the dog.
+# Add  night=1  to any shot to make it night time.  Stadium variants: play / cheer / still.  trophy granny=1 adds grandma.
 # Example:  [house dog=1] My dog ran out. | [street run dog=1] I chased him. | [stadium cheer dog=1] We won!
 
 on:
@@ -21,7 +22,7 @@ on:
       story:
         description: "Story (it automatically starts with the intro): [scene] words | [scene] words | ...   (scenes: street house room living stadium bus heli trophy hill)"
         required: true
-        default: "[room wake] everybody wakes up early on cup final day, except me. My alarm was broken, my phone was dead, and the final started in ten minutes. | [house] I grabbed my goalkeeper gloves and ran out the door in my pajamas. | [street run] Huss, huss, huss, huss. I flew past the bakery, the pizza shop, and a very confused mailman. | [street run] A kid on a skateboard tried to race me, and he lost. Cars honked, people screamed, and a grandma on a bench yelled, run faster, kid. | [bus] The bus was waiting at the stop, but the driver looked at me, smiled, and drove away. | [bus] Everyone on board waved at me like it was a parade. | [living] I ran straight through grandma's house, and she was drinking tea on the couch. She said, the shortcut is in the backyard. | [heli] In the backyard was a helicopter. Her old friend was the pilot, and he never asks questions. | [stadium play] We landed on the pitch right as the penalty shootout started. Our goalkeeper had no gloves. | [stadium play] I put on my gloves and jumped to the left. Save. Then to the right. Save. The crowd went quiet. Even the birds stopped singing. | [stadium cheer] The last shot hit the post, and ten thousand people jumped up and screamed. | [trophy] They gave me the golden trophy, and the coach cried like a baby. | [street] Now everybody in this town remembers their gloves, except me. | [house] Today I forgot my shoes."
+        default: "[room wake night=1] everybody sleepwalks at exactly three AM, except me. Every night I hear their footsteps, and every morning nobody remembers a thing. | [house night=1] Last night, I finally decided to follow them. I tiptoed out my front door in my slippers. | [street night=1] The whole town was walking in the same direction, with their eyes closed. Even the mailman. Even the dog. | [street run night=1 dog=1] Huss, huss, huss. I had to keep up, because something strange was waiting at the end of the road. | [stadium still night=1] They all walked into the stadium and sat down in perfect silence. Ten thousand people, and not one single sound. | [stadium still night=1] The scoreboard turned on by itself. It said zero to zero, and then it blinked my name. | [stadium play night=1] Suddenly my legs started running by themselves. I was dribbling, kicking, and scoring with my eyes closed. | [stadium play night=1] The whole town was watching me, wide awake, and not one of them blinked. | [stadium cheer night=1] I scored a hat trick, and ten thousand people screamed my name in the middle of the night. | [trophy night=1] They put a golden trophy in my hands, and that is when I finally woke up. | [room wake night=1] I looked down at my slippers. They were covered in grass, and the clock said three AM. | [street night=1] Now everybody in this town stays awake at three AM, except me. I am the one sleepwalking."
       intro:
         description: "Opening words said at the start of every reel (leave empty for none)"
         default: "In this town,"
@@ -522,8 +523,10 @@ jobs:
           renderer.setSize(W, H, false);
           const scene = new THREE.Scene();
           const camera = new THREE.PerspectiveCamera(58, W / H, 0.1, 700);
-          scene.add(new THREE.HemisphereLight(0xffffff, 0x9aaa88, 0.8));
+          const hemi = new THREE.HemisphereLight(0xffffff, 0x9aaa88, 0.8);
+          scene.add(hemi);
           const sun = new THREE.DirectionalLight(0xffffff, 0.4);
+          const cloudMats = [];
           sun.position.set(30, 60, 40);
           scene.add(sun);
 
@@ -558,7 +561,7 @@ jobs:
           }
           function cloud(p, x, y, z, s = 1) {
             const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s);
-            const m = new THREE.MeshBasicMaterial({color: 0xffffff});
+            const m = new THREE.MeshBasicMaterial({color: 0xffffff}); cloudMats.push(m);
             box(g, 14, 3, 6, m, 0, 0, 0); box(g, 8, 3, 5, m, 3, 2.4, 0); box(g, 8, 2.5, 5, m, -4, 1.8, 0.5);
             p.add(g); return g;
           }
@@ -979,6 +982,15 @@ jobs:
               dog.g.visible = !!pr.dog;
               const sc = pr.score || '0-0'; if (sc !== curScore) { curScore = sc; sbMat.map = mkScore(sc); sbMat.needsUpdate = true; }
               crowd.forEach((c, i) => { const j = (v === 'cheer' || v === 'goal') ? Math.abs(Math.sin(t * 7 + c.ph)) * 0.8 : Math.abs(Math.sin(t * 2 + c.ph)) * 0.12; c.m.position.y = c.y + j; c.hd.position.y = c.hy + j; });
+              if (v === 'still') {
+                crowd.forEach(c => { c.m.position.y = c.y; c.hd.position.y = c.hy; });
+                hero.g.position.set(0, 0, 6); hero.g.rotation.y = 0; pose(hero, 'stand', t);
+                mates.forEach((m, i) => { m.g.position.set(-12 + i * 8, 0, 14); m.g.rotation.y = 0; pose(m, 'stand', t + i); });
+                foes.forEach((m, i) => { m.g.position.set(-14 + i * 7, 0, -8); m.g.rotation.y = Math.PI; pose(m, 'stand', t + i); });
+                ball.position.set(0, 0.8, 2); conf.forEach(c => c.m.position.y = -50); dog.g.visible = false;
+                const sc2 = [() => [0, 6, 26, 0, 4, 0], () => [-17, 4.5, 8, 2, 4, 2], () => [2, 3.4, 22, 0, 5.4, 6], () => [0, 24, 44, 0, 2, 0]];
+                const k2 = sc2[cutIdx(t, sc2.length, 2.2)]; look(...k2(), 62); return;
+              }
               const cheer = v === 'cheer' || v === 'goal';
               let hp;
               if (!cheer) {
@@ -1043,7 +1055,7 @@ jobs:
             const hero = makeChar({shirt: 0x6db6f0, hair: 0xe8b04a, pack: true}); g.add(hero.g);
             const dog = makeDog(); g.add(dog.g);
             const zc = -9.4;
-            const cams = [f => [f.x + 3, 5.2, f.z + 18, f.x + 7, 3.6, f.z], f => [f.x - 13, 3.4, f.z + 8, f.x + 5, 3.6, f.z], f => [f.x + 15, 4, f.z + 8.5, f.x, 3.8, f.z], f => [f.x + 2, 15, f.z + 22, f.x + 2, 2, f.z - 4]];
+            const cams = [f => [f.x + 3, 5.2, f.z + 18, f.x + 7, 3.6, f.z], f => [f.x - 13, 6.4, f.z + 8, f.x + 5, 3.2, f.z], f => [f.x + 15, 6.6, f.z + 9, f.x, 3.4, f.z], f => [f.x + 2, 15, f.z + 22, f.x + 2, 2, f.z - 4]];
             return {group: g, sky: SKY, fog: [200, 520], update(t, d, v, pr, gt) {
               st.update(gt);
               const run = v === 'run', sp = run ? 10.5 : 5, x = -24 + sp * t;
@@ -1108,7 +1120,7 @@ jobs:
               trophy.position.set(0, 4.4 + 5.2 + 1.0 + Math.sin(t * 4) * 0.1, 1.4); trophy.rotation.y = t * 1.2; trophy.scale.setScalar(1.2);
               m2.g.position.set(-8.4, 3, 0); pose(m2, 'cheer', t); m3.g.position.set(8.4, 2.2, 0); pose(m3, 'cheer', t + 0.5);
               dog.g.visible = !!pr.dog; if (pr.dog) { dog.g.position.set(3.1, 4.4, 2.0); dog.g.rotation.y = -0.25; dogPose(dog, 'sit', t); }
-              const ge = smooth((t - 1.8) / 1.4); granny.g.position.set(lerp(-3, 3.3, ge), 0.0, 7); granny.g.rotation.y = 0.0; pose(granny, ge < 0.98 ? 'walk' : 'wave', t); granny.g.visible = t > 1.4 && d > 4;
+              const ge = smooth((t - 1.8) / 1.4); granny.g.position.set(lerp(-3, 3.3, ge), 0.0, 7); granny.g.rotation.y = 0.0; pose(granny, ge < 0.98 ? 'walk' : 'wave', t); granny.g.visible = t > 1.4 && d > 4 && !!pr.granny;
               conf.forEach(c => { const y = 34 - ((t * c.sp + c.ph * 5) % 34); c.m.position.set(c.x + Math.sin(t * 2 + c.ph) * 1.5, y, c.z + 4); c.m.rotation.set(t * 3 + c.ph, t * 2, 0); });
               const k = cams[cutIdx(t, cams.length, 2.3)]; look(...k(), 62);
             }};
@@ -1129,6 +1141,12 @@ jobs:
               scene.background = new THREE.Color(built[name].sky || SKY);
               scene.fog = new THREE.Fog(built[name].sky || SKY, built[name].fog[0], built[name].fog[1]);
             }
+            const night = !!(params && params.night);
+            const skyc = night ? 0x0a1233 : (built[name].sky || SKY);
+            scene.background.set(skyc); scene.fog.color.set(skyc);
+            hemi.intensity = night ? 0.62 : 0.8; hemi.color.set(night ? 0x8fa6ff : 0xffffff); hemi.groundColor.set(night ? 0x2a3350 : 0x9aaa88);
+            sun.intensity = night ? 0.34 : 0.4; sun.color.set(night ? 0xa9bcff : 0xffffff);
+            cloudMats.forEach(m => m.color.set(night ? 0x2c3560 : 0xffffff));
             built[name].update(t, d, variant || '', params || {}, gt);
             renderer.render(scene, camera);
             return canvas.toDataURL('image/jpeg', 0.9).split(',')[1];
@@ -1159,4 +1177,3 @@ jobs:
           name: reel
           path: out/reel.mp4
           retention-days: 14
-        
