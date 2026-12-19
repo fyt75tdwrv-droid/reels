@@ -892,7 +892,8 @@ jobs:
           // ---------------------------------------------------------------- scenes
           const S = {};
           const ZOOM = 1.4, FOVADD = 6; let zoomOverride = null;
-          const look = (px, py, pz, tx, ty, tz, fov = 58) => { const Z = zoomOverride === null ? ZOOM : zoomOverride; px = tx + (px - tx) * Z; py = Math.max(ty + (py - ty) * Z, 1.8); pz = tz + (pz - tz) * Z; fov += FOVADD; camera.position.set(px, py, pz); camera.lookAt(tx, ty, tz); if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); } };
+          const look = (px, py, pz, tx, ty, tz, fov = 58) => { const Z = zoomOverride === null ? ZOOM : zoomOverride; px = tx + (px - tx) * Z; py = Math.max(ty + (py - ty) * Z, 3.2); pz = tz + (pz - tz) * Z; fov += FOVADD; camera.position.set(px, py, pz); camera.lookAt(tx, ty, tz); if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); } };
+          const cullNear = (list, r = 12) => list.forEach(c => { if (c.bs === undefined) c.bs = c.g.scale.x; const f = c.g.visible ? clamp((camera.position.distanceTo(c.g.position) - r * 0.45) / (r * 0.55), 0, 1) : 1; c.g.scale.setScalar(Math.max(f, 0.0001) * c.bs); if (f < 0.03) c.g.visible = false; });
           const cutIdx = (t, n, every = 2.5) => Math.floor(t / every) % n;
           const SKY = 0x8fd0ff;
 
@@ -1396,7 +1397,7 @@ jobs:
                 const hx = Math.sin(t * 0.9) * 3, hz = 6 - t * 0.6;
                 place(hero, hx, hz, 0, 'dribble', t);
                 const ph = t * 7.85; ball.position.set(hx + 1.4, 0.95 + Math.abs(Math.cos(ph)) * 2.6, hz + 1.5); ball.rotation.x = t * 5;
-                cams = [[0, 3.4, hz + 18, hx, 4.4, hz], [hx + 16, 5, hz + 14, hx, 3.6, hz], [0, 6, hz + 32, hx, 2, hz - 8], [hx - 6, 3, hz + 13, hx, 4.6, hz]]; f = {x: hx, z: hz};
+                cams = [[0, 3.4, hz + 13, hx, 4.4, hz], [hx + 12, 5, hz + 10, hx, 3.6, hz], [0, 6, hz + 14, hx, 2, hz - 8], [hx - 6, 3, hz + 10, hx, 4.6, hz]]; f = {x: hx, z: hz};
               } else if (v === 'shot' || v === 'jump') {
                 const cyc = 2.1, u = (t % cyc) / cyc, hz = 17, hx = 0;
                 place(hero, hx, hz, 0, u < 0.3 ? 'shoot' : 'stand', (u / 0.3) * 1.0);
@@ -1411,11 +1412,11 @@ jobs:
               } else if (v === 'line') {
                 [-9, 0, 9].forEach((x, i) => place(reds[i], x, 2 + (i === 1 ? 2 : 0), Math.PI * 0.02 * (i - 1), 'fist', t + i));
                 ball.position.set(0, 0.95, 5.2);
-                cams = [[0, 4, 24, 0, 4.4, 2], [-8, 3.4, 18, 0, 5, 3], [7, 6, 20, 0, 4.5, 2], [0, 4.6, 16, 0, 5.2, 3]]; f = {x: 0, z: 2};
+                cams = [[0, 4, 17, 0, 4.4, 2], [-8, 3.4, 14, 0, 5, 3], [7, 6, 15, 0, 4.5, 2], [0, 4.6, 12, 0, 5.2, 3]]; f = {x: 0, z: 2};
               } else if (v === 'gamers') {
                 ['granny', 'chef', 'mail', 'friend', 'gamer'].forEach((k, i) => place(folks[k], -12 + i * 6, 3 + (i % 2) * 0.6, Math.PI + (-2 + i) * 0.04, 'game', t + i * 0.6));
                 ball.visible = false;
-                cams = [[0, 5, -26, 0, 4.5, 3], [-8, 3.6, -9, -6, 4.8, 3], [8, 3.6, -9, 6, 4.8, 3], [-2, 7, -30, 0, 3, 3]]; f = {x: 0, z: 3};
+                cams = [[0, 5, -19, 0, 4.5, 3], [-8, 3.6, -9, -6, 4.8, 3], [8, 3.6, -9, 6, 4.8, 3], [-2, 7, -21, 0, 3, 3]]; f = {x: 0, z: 3};
               } else if (v === 'tally') {
                 cams = [[0, 22, -17, 0, 25, -37], [0, 24, -10, 0, 25, -37], [-5, 23, -22, 0, 25, -37]]; ball.visible = false;
               } else if (v === 'crowd') {
@@ -1432,12 +1433,12 @@ jobs:
               } else if (v === 'cheer') {
                 place(hero, 0, 8, 0, 'cheer', t); ['granny', 'chef', 'mail', 'friend'].forEach((k, i) => place(folks[k], -9 + i * 6, 6 + (i % 2) * 2, 0, 'cheer', t + i * 0.5));
                 ball.position.set(0, 12 + Math.sin(t * 3) * 0.5, 8);
-                cams = [[0, 4.4, 30, 0, 5.2, 8], [-14, 6, 26, 0, 5, 8], [12, 5, 26, 0, 5.2, 8]]; f = {x: 0, z: 8};
+                cams = [[0, 4.4, 22, 0, 5.2, 8], [-10, 6, 20, 0, 5, 8], [9, 5, 20, 0, 5.2, 8]]; f = {x: 0, z: 8};
               } else {
                 place(hero, 0, 8, 0, 'dribble', t); ball.position.set(1.4, 0.95 + Math.abs(Math.cos(t * 7.85)) * 2.6, 9.5);
                 cams = sideCams(0, 8); f = {x: 0, z: 8};
               }
-              const k = cams[cutIdx(t, cams.length, v === 'hoop' ? 1.6 : 2.0)]; look(...k, 60);
+              const k = cams[cutIdx(t, cams.length, v === 'hoop' ? 1.6 : 2.0)]; look(...k, 60); cullNear([hero, ...reds, ...Object.values(folks)], 9);
             }};
           }
           S.court = () => makeCourtScene(false);
@@ -1479,7 +1480,7 @@ jobs:
                 cast.forEach((c, i) => { c.g.visible = true; c.g.position.set(spots[i], 1.55, 6.2); c.g.rotation.y = Math.PI; pose(c, 'gamesit', t + i * 0.7); });
                 cams = [p => [-5, 5.6, -5 + t * 0.2, -5, 4.8, 6.2], p => [spots[1] + 1, 5.0, 0.5 + t * 0.15, spots[1], 5.2, 6.2], p => [5, 5.6, -5, 5, 4.8, 6.2], p => [spots[3] - 1, 4.8, 0.5, spots[3], 5.2, 6.2], p => [0, 15, -9, 0, 3, 6]];
               }
-              const k = cams[cutIdx(t, cams.length, 2.2)]; look(...k(), 52);
+              const k = cams[cutIdx(t, cams.length, 2.2)]; look(...k(), 52); cullNear(cast, 6);
             }};
           };
 
@@ -1595,8 +1596,8 @@ jobs:
               [hero, gran, ...npcs].forEach(c => c.g.visible = false);
               const HYY = HY, u = clamp(t / Math.max(1, d), 0, 1);
               // townsfolk strolling around the plaza
-              const stroll = () => { npcs.forEach((c, i) => { const a = t * (0.16 + i * 0.03) + i * 1.6, r = 13 + i * 2.6; place(c, Math.cos(a) * r, HYY, Math.sin(a) * r, -a + Math.PI, 'walk', t + i); }); place(gran, 4.5, HYY, -0.4, 0, 'stand', t); gran.aR.rotation.set(-1.0 + Math.sin(t * 3.4) * 0.4, 0, -0.2); };
-              let cams, fov = 56;
+              const stroll = () => { npcs.forEach((c, i) => { const a = t * (0.16 + i * 0.03) + i * 1.6, r = 10 + i * 1.0; place(c, Math.cos(a) * r, HYY, Math.sin(a) * r, -a + Math.PI, 'walk', t + i); }); place(gran, 4.5, HYY, -0.4, 0, 'stand', t); gran.aR.rotation.set(-1.0 + Math.sin(t * 3.4) * 0.4, 0, -0.2); };
+              let cams, fov = 56, zv = null;
               if (v === 'out') {
                 const a = 0.5 + t * 0.16; cams = [[Math.cos(a) * 200, 58, Math.sin(a) * 200, 0, 46, 0], [-60, 5, 150, 0, 60, 0], [120, 110, 40, 0, 50, 0]]; fov = 50;
               } else if (v === 'rim') {
@@ -1619,10 +1620,11 @@ jobs:
               } else if (v === 'far') {
                 cams = [[0, H + 40, 0, -300, 20, 0], [0, H + 40, 0, 200, 20, 250]]; fov = 70;
               } else { // village
-                stroll(); const a = t * 0.5; place(hero, Math.cos(a * 0.5) * 9, HYY, Math.sin(a * 0.5) * 9, -a * 0.5 + Math.PI, 'walk', t);
-                cams = [[11, 6.5, 10, 0, 4.4, 0], [-9, 4.5, 10, 4, 4.8, -2], [3, 5, 9, 4.5, 5.2, -3], [0, 26, 22, 0, 3, 0], [Math.cos(a * 0.5) * 9 + 6, 4.4, Math.sin(a * 0.5) * 9 + 8, Math.cos(a * 0.5) * 9, 4.9, Math.sin(a * 0.5) * 9]]; fov = 60;
+                zv = 1.0; stroll(); const a = t * 0.5; place(hero, Math.cos(a * 0.5) * 8, HYY, Math.sin(a * 0.5) * 8, -a * 0.5 + Math.PI, 'walk', t);
+                cams = [[16, 6.5, 8, 0, 4.5, 0], [-15, 6.5, 9, 0, 4.5, 0], [3, 7, -17, 0, 4.5, 1], [0, 30, 24, 0, 3, 0], [-14, 5.5, -9, 2, 4.5, 2]]; fov = 62;
               }
-              const k = cams[cutIdx(t, cams.length, 2.4)]; look(...k, fov);
+              zoomOverride = zv;
+              const k = cams[cutIdx(t, cams.length, 2.4)]; look(...k, fov); zoomOverride = null; cullNear([hero, gran, ...npcs], zv ? 17 : 12);
             }};
           };
 
@@ -1698,8 +1700,8 @@ jobs:
               const fly = v === 'fly'; land.visible = !fly; sp.visible = fly;
               [hero, gran, ...npcs].forEach(c => c.g.visible = false);
               const u = clamp(t / Math.max(1, d), 0, 1);
-              const stroll = () => { npcs.forEach((c, i) => { const a = t * (0.16 + i * 0.03) + i * 1.6, r = 9 + i * 1.8; place(c, Math.cos(a) * r, HY, Math.sin(a) * r, -a + Math.PI, 'walk', t + i); }); place(gran, 3.5, HY + 1.4, -0.4, 0, 'stand', t); gran.aR.rotation.set(-0.9 + Math.sin(t * 3.4) * 0.35, 0, -0.2); };
-              let cams, fov = 56;
+              const stroll = () => { npcs.forEach((c, i) => { const a = t * (0.16 + i * 0.03) + i * 1.6, r = 7 + i * 0.9; place(c, Math.cos(a) * r, HY, Math.sin(a) * r, -a + Math.PI, 'walk', t + i); }); place(gran, 3.5, HY + 1.4, -0.4, 0, 'stand', t); gran.aR.rotation.set(-0.9 + Math.sin(t * 3.4) * 0.35, 0, -0.2); };
+              let cams, fov = 56, zv = null;
               if (v === 'out') { const a = 0.5 + t * 0.16; cams = [[Math.cos(a) * 230, 80, Math.sin(a) * 230, 0, 70, 0], [-80, 6, 190, 0, 80, 0], [150, 150, 70, 0, 85, 0]]; fov = 52; }
               else if (v === 'fly') { const a = 0.6 + t * 0.2; fl.scale.set(1 + Math.sin(t * 30) * 0.06, 1 + Math.sin(t * 23) * 0.08, 1); cams = [[Math.cos(a) * 240, 40, Math.sin(a) * 240, 0, 55, 0], [-70, -20, 150, 0, 40, 0], [120, 160, 60, 0, 60, 0]]; fov = 54; }
               else if (v === 'rim') { cams = [[-22, TOP + 6, 12, 6, 0, 0], [12, TOP + 10, -22, -6, 8, 0]]; fov = 72; stroll(); place(hero, 8, HY, 6, 0, 'walk', t); }
@@ -1711,10 +1713,10 @@ jobs:
               else if (v === 'top') { place(hero, -RW + 3.5, TOP, 0, -Math.PI / 2, 'stand', t); hero.o.face !== 'wow' && hero.setFace('wow'); cams = [[-RW + 20, TOP + 8, 5, -RW - 4, TOP + 7, 0], [-RW + 14, TOP + 9, -10, -RW, TOP + 7, 0], [-RW + 26, TOP + 12, 0, -RW, TOP + 6, 0]]; fov = 60; }
               else if (v === 'top2') { place(hero, -RW + 3.5, TOP, 0, Math.PI / 2, 'stand', t); hero.o.face !== 'wow' && hero.setFace('wow'); cams = [[-RW + 22, TOP + 6, 4, -RW + 3.5, TOP + 4.6, 0], [-RW + 28, TOP + 5, -6, -RW + 3.5, TOP + 5, 0]]; fov = 52; }
               else if (v === 'far') { cams = [[-RW + 20, TOP + 8, 3, -RW, TOP + 8, 0], [-RW + 13, TOP + 8, -2, -RW, TOP + 8, 0]]; fov = 44; }
-              else { stroll(); const a = t * 0.5; place(hero, Math.cos(a * 0.5) * 7, HY, Math.sin(a * 0.5) * 7, -a * 0.5 + Math.PI, 'walk', t);
-                cams = [[6, 6, 6, 0, 4.4, 0], [-4, 7, 8, 3, 4, -2], [3, 5, 6, 3.5, 5.2, 3], [0, 18, 14, 0, 3, 0], [Math.cos(a * 0.5) * 7 + 4, 4.4, Math.sin(a * 0.5) * 7 + 5, Math.cos(a * 0.5) * 7, 4.9, Math.sin(a * 0.5) * 7]]; fov = 60; }
-              zoomOverride = (v === 'rim' || v === 'up') ? 1.0 : null;
-              const k = cams[cutIdx(t, cams.length, 2.4)]; look(...k, fov); zoomOverride = null;
+              else { zv = 1.0; stroll(); const a = t * 0.5; place(hero, Math.cos(a * 0.5) * 6, HY, Math.sin(a * 0.5) * 6, -a * 0.5 + Math.PI, 'walk', t);
+                cams = [[11, 6.5, 5, 0, 4.5, 0], [-10, 6.5, 6, 0, 4.5, 0], [2, 7, -11, 0, 4.5, 1], [0, 20, 16, 0, 3, 0], [-9, 5, -7, 2, 4.5, 2]]; fov = 62; }
+              zoomOverride = (v === 'rim' || v === 'up') ? 1.0 : zv;
+              const k = cams[cutIdx(t, cams.length, 2.4)]; look(...k, fov); zoomOverride = null; cullNear([hero, gran, ...npcs], zv ? 17 : 12);
             }};
           };
 
