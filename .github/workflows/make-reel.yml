@@ -22,7 +22,7 @@ on:
       story:
         description: "Story (it automatically starts with the intro): [scene] words | [scene] words | ...   (scenes: street house room living stadium bus heli trophy hill)"
         required: true
-        default: "[mug out] everybody lives inside one giant mug, and nobody has ever looked over the rim, except me. | [mug village] Huss, huss, huss. | [mug wall] Our houses are stacked up the walls, ring after ring, all the way to a tiny circle of sky. | [mug village] The baker bakes before sunrise, the mailman delivers letters upward, and grandma stirs a soup as big as a pond. | [portrait who=granny bg=photos face=wow pose=stand] Grandma keeps a wall of old photos, and in every single one, there is the exact same tiny circle of sky. | [mug sign] But at the bottom of the ladder, there is one rule. Never climb out. | [portrait who=chef bg=bakery face=angry pose=stand] The baker says anyone who climbs out is never heard from again. | [portrait who=mail bg=post face=wow pose=stand] The mailman says there is nothing out there, just an empty, endless nothing. | [mug up] But every night I stared at that little circle, and the stars looked like they were calling my name. | [mug climb] So one morning I packed my bag, and I started to climb. Huss, huss, huss. | [mug climb] Ten rungs, a hundred rungs, a thousand rungs, and my arms were burning. | [mug rim] My whole town looked like a toy far below me. | [mug top] At the very top, I pulled myself over the rim. | [mug far] And I saw hundreds of other giant mugs, each one with a tiny town inside. | [mug top2] My knees shook. We were never alone. | [mug climb] So I slid down the ladder faster than I ever moved, to tell everybody. | [portrait who=hero face=wow bg=out pose=stand] Nobody believed me. They said, we are happy right here. | [portrait who=granny bg=photos face=laugh pose=stand] Then grandma smiled, and pulled out one last photo of a tall kid standing on the rim. | [portrait who=granny bg=photos face=wow pose=cheer] She said, honey, that was me fifty years ago. I climbed first, and I came back. | [mug village] Now every night, the whole town climbs up to watch the stars from the rim. | [mug top] Everybody in this town looks over the rim, except me. | [mug far] I'm already climbing into the next mug. Huss."
+        default: "[rocket out] everybody lives inside an old rocket that never takes off, and nobody has ever looked out the top window, except me. | [rocket village] Huss, huss, huss. | [rocket wall] Our houses are stacked up the walls, floor after floor, all the way to a tiny round hatch. | [rocket village] The baker bakes before sunrise, the mailman delivers letters by ladder, and grandma waters a garden in the middle of the engine room. | [portrait who=granny bg=photos face=wow pose=stand] Grandma keeps a wall of old photos, and in every single one, there is the same little window glowing at the very top. | [rocket sign] But at the bottom of the ladder, there is one rule. Never open the hatch. | [portrait who=chef bg=bakery face=angry pose=stand] The baker says whoever opens it gets sucked out into nothing. | [portrait who=mail bg=post face=wow pose=stand] The mailman says the whole rocket will explode if anyone even looks. | [rocket up] But every night, that little window flickered, like a star blinking right at me. | [rocket climb] So one morning I packed my bag, and I started to climb. Huss, huss, huss. | [rocket climb] A hundred rungs, a thousand rungs, and my arms were shaking. | [rocket rim] My whole town looked like a toy far below me. | [rocket top] At the very top, I wiped the dusty window with my sleeve. | [rocket far] And there it was. Earth, tiny and blue, far behind us. | [rocket top2] My knees shook. Our rocket had been flying for fifty years. | [rocket climb] So I slid down the ladder faster than I ever moved, to tell everybody. | [portrait who=hero face=wow bg=out pose=stand] Nobody believed me. They said, we are happy right here. | [portrait who=granny bg=photos face=laugh pose=stand] Then grandma smiled, and pulled out one last photo of a kid in a space suit at the window. | [portrait who=granny bg=photos face=wow pose=cheer] She said, honey, that was me. I was the captain, and I forgot to tell you. | [rocket fly night=1] Now every night, the whole town watches the stars from the top window. | [rocket top] Everybody in this town looks out the window, except me. | [rocket far] I'm already sitting in the captain's chair. Huss."
       intro:
         description: "Opening words said at the start of every reel (leave empty for none)"
         default: "In this town,"
@@ -105,7 +105,7 @@ jobs:
           FPS = 30
           VIDEO_EXT = {".mp4", ".mov", ".mkv", ".webm", ".m4v"}
           HERE = Path(__file__).resolve().parent
-          SCENES = ["hill", "street", "house", "room", "living", "stadium", "bus", "heli", "trophy", "court", "arena", "tv", "portrait", "mug"]
+          SCENES = ["hill", "street", "house", "room", "living", "stadium", "bus", "heli", "trophy", "court", "arena", "tv", "portrait", "mug", "rocket"]
           GAP = 0.18      # silence after each line (seconds)
           TAIL = 0.6      # extra video after the last word
 
@@ -1395,13 +1395,13 @@ jobs:
                 const hx = Math.sin(t * 0.9) * 3, hz = 6 - t * 0.6;
                 place(hero, hx, hz, 0, 'dribble', t);
                 const ph = t * 7.85; ball.position.set(hx + 1.4, 0.95 + Math.abs(Math.cos(ph)) * 2.6, hz + 1.5); ball.rotation.x = t * 5;
-                cams = [[0, 2.6, hz + 11, hx, 4.8, hz], [hx + 12, 4, hz + 10, hx, 3.6, hz], [0, 5, hz + 30, hx, 2, hz - 8], [hx - 3, 2.2, hz + 7, hx, 5, hz]]; f = {x: hx, z: hz};
+                cams = [[0, 3.4, hz + 18, hx, 4.4, hz], [hx + 16, 5, hz + 14, hx, 3.6, hz], [0, 6, hz + 32, hx, 2, hz - 8], [hx - 6, 3, hz + 13, hx, 4.6, hz]]; f = {x: hx, z: hz};
               } else if (v === 'shot' || v === 'jump') {
                 const cyc = 2.1, u = (t % cyc) / cyc, hz = 17, hx = 0;
                 place(hero, hx, hz, 0, u < 0.3 ? 'shoot' : 'stand', (u / 0.3) * 1.0);
                 let bp; if (u < 0.3) bp = {x: 0.4, y: lerp(3.5, 8.2, u / 0.3), z: hz + 1.2}; else if (u < 0.78) bp = shot((u - 0.3) / 0.48, {x: 0.4, y: 8.2, z: hz + 1.2}, {x: 0, y: RY, z: RZ}, 8); else { const w = (u - 0.78) / 0.22; bp = {x: 0, y: lerp(RY, 0.95, w * w), z: RZ - w * 3}; }
                 ball.position.set(bp.x, bp.y, bp.z); ball.rotation.x = t * 6;
-                cams = [[1, 7, hz - 12, 0, 9, RZ - 4], [4, 9.5, RZ - 8, 0, RY - 0.4, RZ], [-12, 5, hz - 4, 0, 6, hz + 6], [0, 3, hz - 10, 0, 5, hz]]; f = {x: 0, z: hz};
+                cams = [[1, 7, hz - 12, 0, 9, RZ - 4], [4, 9.5, RZ - 8, 0, RY - 0.4, RZ], [-14, 6, hz - 6, 0, 6, hz + 6], [0, 4, hz - 16, 0, 5, hz]]; f = {x: 0, z: hz};
               } else if (v === 'hoop') {
                 const cyc = 1.6, u = (t % cyc) / cyc;
                 let bp; if (u < 0.55) bp = shot(u / 0.55, {x: -1, y: RY + 6.5, z: RZ - 6}, {x: 0, y: RY + 0.3, z: RZ}, 1); else { const w = (u - 0.55) / 0.45; bp = {x: 0, y: lerp(RY + 0.3, 0.9, w * w), z: RZ - 0.1}; }
@@ -1410,7 +1410,7 @@ jobs:
               } else if (v === 'line') {
                 [-9, 0, 9].forEach((x, i) => place(reds[i], x, 2 + (i === 1 ? 2 : 0), Math.PI * 0.02 * (i - 1), 'fist', t + i));
                 ball.position.set(0, 0.95, 5.2);
-                cams = [[0, 3.2, 16, 0, 4.4, 2], [-6, 2.4, 12, 0, 5, 3], [5, 6, 14, 0, 4.5, 2], [0, 4.0, 11, 0, 5.2, 3]]; f = {x: 0, z: 2};
+                cams = [[0, 4, 24, 0, 4.4, 2], [-8, 3.4, 18, 0, 5, 3], [7, 6, 20, 0, 4.5, 2], [0, 4.6, 16, 0, 5.2, 3]]; f = {x: 0, z: 2};
               } else if (v === 'gamers') {
                 ['granny', 'chef', 'mail', 'friend', 'gamer'].forEach((k, i) => place(folks[k], -12 + i * 6, 3 + (i % 2) * 0.6, Math.PI + (-2 + i) * 0.04, 'game', t + i * 0.6));
                 ball.visible = false;
@@ -1431,7 +1431,7 @@ jobs:
               } else if (v === 'cheer') {
                 place(hero, 0, 8, 0, 'cheer', t); ['granny', 'chef', 'mail', 'friend'].forEach((k, i) => place(folks[k], -9 + i * 6, 6 + (i % 2) * 2, 0, 'cheer', t + i * 0.5));
                 ball.position.set(0, 12 + Math.sin(t * 3) * 0.5, 8);
-                cams = [[0, 3.6, 22, 0, 5.4, 8], [-12, 5, 20, 0, 5, 8], [10, 4.2, 18, 0, 5.4, 8]]; f = {x: 0, z: 8};
+                cams = [[0, 4.4, 30, 0, 5.2, 8], [-14, 6, 26, 0, 5, 8], [12, 5, 26, 0, 5.2, 8]]; f = {x: 0, z: 8};
               } else {
                 place(hero, 0, 8, 0, 'dribble', t); ball.position.set(1.4, 0.95 + Math.abs(Math.cos(t * 7.85)) * 2.6, 9.5);
                 cams = sideCams(0, 8); f = {x: 0, z: 8};
@@ -1521,9 +1521,9 @@ jobs:
               c.g.visible = true; c.g.position.set(0, 0, 0); c.g.rotation.y = 0; const sit = !!pr.sit; stool.visible = sit;
               if (sit) { c.g.position.y = 1.0; pose(c, 'gamesit', t); } else pose(c, pr.pose || 'game', t);
               const u = clamp(t / Math.max(1, d), 0, 1), V = v || 'close';
-              if (V === 'wide') look(-3 + u * 2, 4.2, 18 - u * 2, 0, 3.8, 0, 58);
-              else if (V === 'low') look(-1 + u * 2, 1.6, 10 - u * 2, 0, 5.6, 0, 56);
-              else look(Math.sin(t * 0.7) * 0.6, 3.6, 10.5 - u * 2.2, 0, 4.9 + (sit ? -0.6 : 0), 0, 50);
+              if (V === 'wide') look(-4 + u * 2, 5, 30 - u * 3, 0, 3.8, 0, 58);
+              else if (V === 'low') look(-2 + u * 2, 2.2, 19 - u * 2, 0, 5.2, 0, 58);
+              else look(Math.sin(t * 0.7) * 1.0, 4.0, 16.5 - u * 3, 0, 4.4 + (sit ? -0.6 : 0), 0, 58);
             }};
           };
 
@@ -1608,19 +1608,110 @@ jobs:
                 cams = [[-30, 5.6, 3, -48, 5.4, 0], [-33, 4, -9, -48, 5.8, 0]]; fov = 58; place(hero, -42, HYY, 5, -Math.PI / 2, 'stand', t); hero.g.rotation.y = -Math.PI / 2;
               } else if (v === 'climb') {
                 const hy = lerp(3, H - 2, u); place(hero, LX + 1.3, hy, 0, -Math.PI / 2, 'walk', t * 0.7); hero.aL.rotation.set(-2.5 + Math.sin(t * 5) * 0.5, 0, 0.1); hero.aR.rotation.set(-2.5 - Math.sin(t * 5) * 0.5, 0, -0.1); hero.lL.rotation.x = Math.sin(t * 5) * 0.6; hero.lR.rotation.x = -Math.sin(t * 5) * 0.6; hero.body.position.y = 0;
-                cams = [[LX + 15, hy + 2, 3, LX, hy + 2, 0], [LX + 9, hy - 7, 6, LX, hy + 3, 0], [LX + 24, hy + 9, -10, LX, hy, 0], [LX + 4, hy - 18, 4, LX, hy + 10, 0]]; fov = 62;
+                cams = [[LX + 24, hy + 2, 3, LX, hy + 2, 0], [LX + 16, hy - 8, 8, LX, hy + 3, 0], [LX + 34, hy + 10, -12, LX, hy, 0], [LX + 8, hy - 22, 6, LX, hy + 10, 0]]; fov = 64;
               } else if (v === 'top') {
                 const rx = -(R - 1); place(hero, rx, H + 1.7, 0, -Math.PI / 2, 'stand', t); hero.o.face !== 'wow' && hero.setFace('wow');
-                cams = [[rx + 12, H + 6.5, 4 + Math.sin(t * 0.6) * 2, rx - 40, H - 6, 0], [rx + 8, H + 8, -9, rx - 30, H - 2, 6], [rx + 22, H + 14, 0, rx - 60, H - 14, 0]]; fov = 64;
+                cams = [[rx + 19, H + 8, 4 + Math.sin(t * 0.6) * 2, rx - 40, H - 6, 0], [rx + 14, H + 10, -12, rx - 30, H - 2, 6], [rx + 22, H + 14, 0, rx - 60, H - 14, 0]]; fov = 64;
               } else if (v === 'top2') {
                 const rx = -(R - 1); place(hero, rx, H + 1.7, 0, Math.PI / 2, 'stand', t); hero.o.face !== 'wow' && hero.setFace('wow');
-                cams = [[rx - 11, H + 5.2, 2, rx, H + 4.6, 0], [rx - 18, H + 3.4, -4, rx, H + 4.8, 0]]; fov = 52;
+                cams = [[rx - 18, H + 6, 3, rx, H + 4.2, 0], [rx - 26, H + 4, -5, rx, H + 4.6, 0]]; fov = 56;
               } else if (v === 'far') {
                 cams = [[0, H + 40, 0, -300, 20, 0], [0, H + 40, 0, 200, 20, 250]]; fov = 70;
               } else { // village
                 stroll(); const a = t * 0.5; place(hero, Math.cos(a * 0.5) * 9, HYY, Math.sin(a * 0.5) * 9, -a * 0.5 + Math.PI, 'walk', t);
                 cams = [[11, 6.5, 10, 0, 4.4, 0], [-9, 4.5, 10, 4, 4.8, -2], [3, 5, 9, 4.5, 5.2, -3], [0, 26, 22, 0, 3, 0], [Math.cos(a * 0.5) * 9 + 6, 4.4, Math.sin(a * 0.5) * 9 + 8, Math.cos(a * 0.5) * 9, 4.9, Math.sin(a * 0.5) * 9]]; fov = 60;
               }
+              const k = cams[cutIdx(t, cams.length, 2.4)]; look(...k, fov);
+            }};
+          };
+
+          // ---- giant rocket: a whole town lives inside an old rocket
+          S.rocket = () => {
+            const g = new THREE.Group();
+            const R = 40, H = 120, RW = R - 2;
+            const land = new THREE.Group(); g.add(land);
+            worldGround(land);
+            for (let k = 0; k < 7; k++) { const hl = new THREE.Mesh(new THREE.SphereGeometry(110 + k * 14, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(k % 2 ? 0x57b04a : 0x66c156)); hl.scale.y = 0.4; const a = k * 0.9 + 0.3; hl.position.set(Math.cos(a) * 380, -3, Math.sin(a) * 380); land.add(hl); }
+            const pad = new THREE.Mesh(new THREE.CylinderGeometry(70, 72, 1.6, 40), mat(0xa9adb5)); pad.position.y = 0; land.add(pad);
+            box(land, 10, 150, 10, 0xc0272d, 62, 75, 0); for (let y = 10; y < 150; y += 18) box(land, 16, 1, 1, 0xc0272d, 62, y, 0);
+            // hull
+            const hullT = canvasTex(1024, 512, (c, w, h) => { c.fillStyle = '#f4f4f4'; c.fillRect(0, 0, w, h); c.fillStyle = '#d8262d'; c.fillRect(0, h * 0.82, w, h * 0.18); c.fillRect(0, h * 0.62, w, h * 0.05); c.fillRect(0, 0, w, h * 0.05);
+              for (let k = 0; k < 8; k++) { const x = k * 128 + 64; c.fillStyle = '#9aa3ad'; c.beginPath(); c.arc(x, h * 0.4, 34, 0, 7); c.fill(); c.fillStyle = '#3aa0f0'; c.beginPath(); c.arc(x, h * 0.4, 26, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.arc(x - 8, h * 0.4 - 8, 8, 0, 7); c.fill(); }
+              c.fillStyle = '#c9ced6'; for (let y = 0; y < h; y += 64) c.fillRect(0, y, w, 3); });
+            hullT.wrapS = THREE.RepeatWrapping;
+            const hull = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 56, 1, true), new THREE.MeshLambertMaterial({map: hullT})); hull.position.y = H / 2; g.add(hull);
+            const noseG = new THREE.ConeGeometry(R, 46, 56, 1, true);
+            const nose = new THREE.Mesh(noseG, new THREE.MeshLambertMaterial({color: 0xd8262d})); nose.position.y = H + 23; g.add(nose);
+            const ceil = new THREE.Mesh(new THREE.ConeGeometry(RW, 46, 56, 1, true), new THREE.MeshBasicMaterial({color: 0xe7e2d6, side: THREE.BackSide})); ceil.position.y = H + 23; g.add(ceil);
+            for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; const fin = box(g, 3, 40, 22, 0xd8262d, Math.cos(a) * (R + 9), 18, Math.sin(a) * (R + 9)); fin.rotation.y = -a; }
+            // inside wall + floor
+            const inT = canvasTex(1024, 512, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#f6f2e8'); gr.addColorStop(1, '#d9d3c4'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(120,125,135,.35)'; c.lineWidth = 3; for (let y = 0; y < h; y += 64) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); } for (let x = 0; x < w; x += 128) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } });
+            inT.wrapS = THREE.RepeatWrapping; inT.repeat.set(2, 1);
+            const inner = new THREE.Mesh(new THREE.CylinderGeometry(RW, RW, H, 56, 1, true), new THREE.MeshBasicMaterial({map: inT, side: THREE.BackSide, color: 0xf2ecdf})); inner.position.y = H / 2; g.add(inner);
+            const floorM = new THREE.Mesh(new THREE.CylinderGeometry(RW, RW, 2, 56), mat(0xbfc5ce)); floorM.position.y = 0.4; g.add(floorM);
+            const gt = noiseTex(0x6cbf4a, 26, 90); gt.repeat.set(6, 6);
+            const isl = new THREE.Mesh(new THREE.CylinderGeometry(26, 27, 1.4, 40), matMap(gt)); isl.position.y = 1.7; g.add(isl);
+            const cob = noiseTex(0xcfc7b8, 20, 6, 8); cob.repeat.set(3, 3);
+            const plaza = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 0.4, 32), matMap(cob)); plaza.position.y = 2.5; g.add(plaza);
+            for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.4; const pth = box(g, 3.4, 0.3, 18, matMap(cob), Math.cos(a) * 17, 2.5, Math.sin(a) * 17); pth.rotation.y = -a + Math.PI / 2; }
+            const HY = 2.4;
+            for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2 + 0.2, r = 17 + (k % 2) * 2.5; const hg = new THREE.Group(); hg.position.set(Math.cos(a) * r, HY, Math.sin(a) * r); hg.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a)); g.add(hg);
+              house2(hg, 0, 0, {w: 8, d: 6.5, stories: k % 3 === 0 ? 2 : 1, wall: pick([0xf2d36b, 0xf08a8a, 0x8cc7ee, 0xf7f1e3, 0xf4a259, 0xb7e08a]), roof: pick([0xb5432f, 0x2f5fb8, 0x3f7f4f]), mailbox: false}); }
+            for (let k = 0; k < 6; k++) { const a = k * 1.05 + 0.5; tree(g, Math.cos(a) * 23, Math.sin(a) * 23, 0.8, HY); }
+            // grandma's garden bed in the middle of the engine room
+            box(g, 7, 1.4, 4, 0x6b4423, 3.5, HY + 0.7, 3.4); box(g, 6.4, 0.3, 3.4, 0x4a8f35, 3.5, HY + 1.5, 3.4); [0xff5d73, 0xffd23f, 0xff8fd1, 0xffffff, 0xff9f1c].forEach((c, i) => { box(g, 0.7, 1.2, 0.7, 0x2f7a2f, 1.2 + i * 1.1, HY + 2.1, 3.4 + (i % 2 ? 0.6 : -0.6)); box(g, 1.1, 0.8, 1.1, c, 1.2 + i * 1.1, HY + 3, 3.4 + (i % 2 ? 0.6 : -0.6)); });
+            // floors of houses stuck on the inside wall
+            const wallCols = [0xf2d36b, 0xf08a8a, 0x8cc7ee, 0xf7f1e3, 0xf4a259, 0xb7e08a, 0xc8a2f0];
+            for (let lv = 0; lv < 12; lv++) {
+              const y = 12 + lv * 8.4, rr = RW - 1.8, n = 34;
+              for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + lv * 0.37 + rnd() * 0.03; if (Math.abs(((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI) < 0.19) continue; if (y > H - 14 && Math.abs(((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI) < 0.8) continue;
+                const hg = new THREE.Group(); hg.position.set(Math.cos(a) * rr, y, Math.sin(a) * rr); hg.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a)); g.add(hg);
+                const wc = wallCols[(k * 3 + lv) % 7]; box(hg, 5, 4, 3.4, wc, 0, 2, 0); box(hg, 5.8, 0.9, 4.2, [0xb5432f, 0x2f5fb8, 0x3f7f4f][(k + lv) % 3], 0, 4.4, 0); box(hg, 1.2, 1.4, 0.2, basic(0xffe9a0), -1.2, 2.4, 1.75); box(hg, 1.2, 2, 0.2, 0x7a4a2a, 1.4, 1.0, 1.75); box(hg, 6, 0.5, 3.6, 0x6b4423, 0, -0.1, 0.1); }
+            }
+            // ladder, top platform, space window
+            const LX = -RW + 0.8, TOP = H - 12;
+            box(g, 0.5, TOP, 0.5, 0x8a5a2e, LX, TOP / 2, -1.5); box(g, 0.5, TOP, 0.5, 0x8a5a2e, LX, TOP / 2, 1.5);
+            for (let y = 3; y < TOP; y += 2.2) box(g, 0.45, 0.45, 3.2, 0xb98050, LX, y, 0);
+            box(g, 9, 1, 10, 0x8a5a2e, -RW + 4.5, TOP - 0.5, 0); box(g, 0.4, 3, 10, 0x8a5a2e, -RW + 9, TOP + 1, 0);
+            const spaceT = canvasTex(512, 512, (c, w, h) => { c.fillStyle = '#04061a'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; for (let i = 0; i < 160; i++) c.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 2);
+              const gr = c.createRadialGradient(170, 330, 20, 190, 340, 190); gr.addColorStop(0, '#6fd0ff'); gr.addColorStop(0.6, '#2a74d8'); gr.addColorStop(1, '#123a8a'); c.fillStyle = gr; c.beginPath(); c.arc(190, 340, 190, 0, 7); c.fill();
+              c.fillStyle = '#4caf50'; c.beginPath(); c.ellipse(130, 300, 50, 34, 0.5, 0, 7); c.ellipse(250, 390, 60, 30, -0.4, 0, 7); c.ellipse(210, 250, 30, 20, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(160, 350, 70, 10, 0.2, 0, 7); c.ellipse(260, 300, 50, 8, -0.3, 0, 7); c.fill();
+              c.fillStyle = '#d9d9d9'; c.beginPath(); c.arc(420, 110, 34, 0, 7); c.fill(); c.fillStyle = '#b5b5b5'; c.beginPath(); c.arc(408, 100, 8, 0, 7); c.arc(432, 124, 6, 0, 7); c.fill(); });
+            const win = new THREE.Mesh(new THREE.CircleGeometry(8, 36), new THREE.MeshBasicMaterial({map: spaceT})); win.rotation.y = Math.PI / 2; win.position.set(-RW + 0.15, TOP + 8, 0); g.add(win);
+            const wr = new THREE.Mesh(new THREE.TorusGeometry(8.2, 0.9, 10, 36), mat(0x9aa3ad)); wr.rotation.y = Math.PI / 2; wr.position.set(-RW + 0.4, TOP + 8, 0); g.add(wr);
+            // gate and warning sign at the bottom of the ladder
+            box(g, 0.8, 9, 0.8, 0x6b4423, -30, 4.5, -7); box(g, 0.8, 9, 0.8, 0x6b4423, -30, 4.5, 7); box(g, 0.8, 0.8, 15, 0x6b4423, -30, 9, 0);
+            for (let z = -6; z <= 6; z += 1.6) box(g, 0.4, 7, 0.9, 0x9a6a3c, -30.2, 3.6, z);
+            sign(g, 'NEVER|OPEN THE|HATCH.', 10, 7.5, -29.4, 5.5, 0, '#ffffff', '#c0272d', Math.PI / 2);
+            // space: planet, moon, flame
+            const sp = new THREE.Group(); sp.visible = false; g.add(sp);
+            const earthT = canvasTex(512, 256, (c, w, h) => { c.fillStyle = '#2a74d8'; c.fillRect(0, 0, w, h); c.fillStyle = '#4caf50'; for (let i = 0; i < 18; i++) { c.beginPath(); c.ellipse(rnd() * w, rnd() * h, 20 + rnd() * 50, 14 + rnd() * 30, rnd() * 3, 0, 7); c.fill(); } c.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 14; i++) { c.beginPath(); c.ellipse(rnd() * w, rnd() * h, 30 + rnd() * 50, 6 + rnd() * 8, rnd() * 3, 0, 7); c.fill(); } });
+            const earth = new THREE.Mesh(new THREE.SphereGeometry(420, 40, 28), new THREE.MeshBasicMaterial({map: earthT})); earth.position.set(-60, -560, -120); sp.add(earth);
+            const moon = new THREE.Mesh(new THREE.SphereGeometry(40, 24, 16), mat(0xd0d0d0)); moon.position.set(260, 120, -320); sp.add(moon);
+            const fl = new THREE.Mesh(new THREE.ConeGeometry(R * 0.7, 70, 24), new THREE.MeshBasicMaterial({color: 0xffa530})); fl.rotation.x = Math.PI; fl.position.y = -35; sp.add(fl);
+            const fl2 = new THREE.Mesh(new THREE.ConeGeometry(R * 0.4, 52, 24), new THREE.MeshBasicMaterial({color: 0xfff2a0})); fl2.rotation.x = Math.PI; fl2.position.y = -26; sp.add(fl2);
+            const hero = HEROH({pack: true}), gran = CAST.granny(), npcs = [CAST.chef(), CAST.mail(), CAST.friend({hat: null}), CAST.kid()];
+            [hero, gran, ...npcs].forEach(c => g.add(c.g));
+            const place = (c, x, y, z, ry, p, t) => { c.g.visible = true; c.g.position.set(x, y, z); c.g.rotation.y = ry; pose(c, p, t); };
+            return {group: g, sky: SKY, fog: [300, 760], update(t, d, v, pr) {
+              const fly = v === 'fly'; land.visible = !fly; sp.visible = fly;
+              [hero, gran, ...npcs].forEach(c => c.g.visible = false);
+              const u = clamp(t / Math.max(1, d), 0, 1);
+              const stroll = () => { npcs.forEach((c, i) => { const a = t * (0.16 + i * 0.03) + i * 1.6, r = 9 + i * 1.8; place(c, Math.cos(a) * r, HY, Math.sin(a) * r, -a + Math.PI, 'walk', t + i); }); place(gran, 3.5, HY + 1.4, -0.4, 0, 'stand', t); gran.aR.rotation.set(-0.9 + Math.sin(t * 3.4) * 0.35, 0, -0.2); };
+              let cams, fov = 56;
+              if (v === 'out') { const a = 0.5 + t * 0.16; cams = [[Math.cos(a) * 230, 80, Math.sin(a) * 230, 0, 70, 0], [-80, 6, 190, 0, 80, 0], [150, 150, 70, 0, 85, 0]]; fov = 52; }
+              else if (v === 'fly') { const a = 0.6 + t * 0.2; fl.scale.set(1 + Math.sin(t * 30) * 0.06, 1 + Math.sin(t * 23) * 0.08, 1); cams = [[Math.cos(a) * 240, 40, Math.sin(a) * 240, 0, 55, 0], [-70, -20, 150, 0, 40, 0], [120, 160, 60, 0, 60, 0]]; fov = 54; }
+              else if (v === 'rim') { cams = [[-22, TOP + 6, 12, 6, 0, 0], [12, TOP + 10, -22, -6, 8, 0]]; fov = 72; stroll(); place(hero, 8, HY, 6, 0, 'walk', t); }
+              else if (v === 'up') { cams = [[4, 4, 12, 0, H * 0.8, -26], [-6, 3, 4, -22, H * 0.9, 8], [0, 5, 0, 36 * Math.cos(t * 0.1 + 1), 50, 36 * Math.sin(t * 0.1 + 1)]]; fov = 76; stroll(); }
+              else if (v === 'wall') { const a = 2.4 + t * 0.18; cams = [[0, 8, 0, 36 * Math.cos(a), 28 + 8 * Math.sin(t), 36 * Math.sin(a)], [Math.cos(a) * 8, 8, Math.sin(a) * 8, 36 * Math.cos(a + 0.4), 40, 36 * Math.sin(a + 0.4)]]; fov = 66; stroll(); }
+              else if (v === 'sign') { cams = [[-18, 5.6, 3, -30, 5.4, 0], [-21, 4, -8, -30, 5.8, 0]]; fov = 58; place(hero, -25, HY, 5, -Math.PI / 2, 'stand', t); }
+              else if (v === 'climb') { const hy = lerp(3, TOP - 1, u); place(hero, LX + 1.3, hy, 0, -Math.PI / 2, 'walk', t * 0.7); hero.aL.rotation.set(-2.5 + Math.sin(t * 5) * 0.5, 0, 0.1); hero.aR.rotation.set(-2.5 - Math.sin(t * 5) * 0.5, 0, -0.1); hero.lL.rotation.x = Math.sin(t * 5) * 0.6; hero.lR.rotation.x = -Math.sin(t * 5) * 0.6; hero.body.position.y = 0;
+                cams = [[LX + 22, hy + 2, 3, LX, hy + 2, 0], [LX + 14, hy - 8, 8, LX, hy + 3, 0], [LX + 30, hy + 10, -12, LX, hy, 0], [LX + 8, hy - 20, 6, LX, hy + 10, 0]]; fov = 64; }
+              else if (v === 'top') { place(hero, -RW + 3.5, TOP, 0, -Math.PI / 2, 'stand', t); hero.o.face !== 'wow' && hero.setFace('wow'); cams = [[-RW + 20, TOP + 8, 5, -RW - 4, TOP + 7, 0], [-RW + 14, TOP + 9, -10, -RW, TOP + 7, 0], [-RW + 26, TOP + 12, 0, -RW, TOP + 6, 0]]; fov = 60; }
+              else if (v === 'top2') { place(hero, -RW + 3.5, TOP, 0, Math.PI / 2, 'stand', t); hero.o.face !== 'wow' && hero.setFace('wow'); cams = [[-RW + 22, TOP + 6, 4, -RW + 3.5, TOP + 4.6, 0], [-RW + 28, TOP + 5, -6, -RW + 3.5, TOP + 5, 0]]; fov = 52; }
+              else if (v === 'far') { cams = [[-RW + 20, TOP + 8, 3, -RW, TOP + 8, 0], [-RW + 13, TOP + 8, -2, -RW, TOP + 8, 0]]; fov = 44; }
+              else { stroll(); const a = t * 0.5; place(hero, Math.cos(a * 0.5) * 7, HY, Math.sin(a * 0.5) * 7, -a * 0.5 + Math.PI, 'walk', t);
+                cams = [[10, 6.5, 9, 0, 4.4, 0], [-8, 4.5, 9, 3, 4.8, -2], [3, 5, 9, 3.5, 5.2, 3], [0, 24, 20, 0, 3, 0], [Math.cos(a * 0.5) * 7 + 6, 4.4, Math.sin(a * 0.5) * 7 + 8, Math.cos(a * 0.5) * 7, 4.9, Math.sin(a * 0.5) * 7]]; fov = 60; }
               const k = cams[cutIdx(t, cams.length, 2.4)]; look(...k, fov);
             }};
           };
