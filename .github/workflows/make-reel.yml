@@ -58,8 +58,8 @@ jobs:
           AUDIO: ${{ inputs.audio }}
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fontconfig
-          pip install "edge-tts>=7.0.0" playwright
+          sudo apt-get install -y -qq ffmpeg fontconfig espeak-ng
+          pip install -U "edge-tts>=7.0.0" gTTS playwright
           if [ -n "$AUDIO" ]; then pip install "faster-whisper>=1.0.0"; fi
           playwright install --with-deps chromium
           mkdir -p fonts engine out
@@ -162,9 +162,10 @@ jobs:
           # --------------------------------------------------------------------------
           def tts_edge(text, voice, rate, out_mp3):
               import edge_tts
+              comm_voice = [voice]
 
               async def go():
-                  comm = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary")
+                  comm = edge_tts.Communicate(text, comm_voice[0], rate=rate, boundary="WordBoundary")
                   words = []
                   with open(out_mp3, "wb") as f:
                       async for chunk in comm.stream():
@@ -175,17 +176,60 @@ jobs:
                               words.append((chunk["text"], s, s + chunk["duration"] / 1e7))
                   return words
 
+              voices = [voice] + [v for v in ("en-US-GuyNeural", "en-US-ChristopherNeural", "en-GB-RyanNeural", "en-US-EricNeural") if v != voice]
               last = None
-              for attempt in range(4):
+              for attempt in range(6):
+                  v = voices[attempt % len(voices)]
+                  comm_voice[0] = v
                   try:
                       words = asyncio.run(go())
                       if words:
                           return words
                       last = "no word timings returned"
-                  except Exception as e:           # network hiccup / rate limit
+                  except Exception as e:           # network hiccup / rate limit / blocked IP
                       last = e
-                  time.sleep(2 + attempt * 3)
-              sys.exit(f"text-to-speech failed ({last}). Re-run, try another --voice, or use your own voiceover with --audio.")
+                  time.sleep(2 + attempt * 2)
+              raise RuntimeError(f"edge voice failed ({last})")
+
+
+          def _spread_words(text, total):
+              """no word timings from this engine: spread the words over the audio by their length"""
+              ws = text.split()
+              wts = [len(w) + 2 for w in ws]
+              t, out = 0.0, []
+              for w, k in zip(ws, wts):
+                  d = total * k / sum(wts)
+                  out.append((w, t, t + d * 0.92))
+                  t += d
+              return out
+
+
+          def tts_gtts(text, out_mp3):
+              from gtts import gTTS
+              gTTS(text=text, lang="en", tld="com").save(str(out_mp3))
+              return _spread_words(text, duration(out_mp3))
+
+
+          def tts_espeak(text, out_mp3):
+              wav = str(out_mp3) + ".wav"
+              run(["espeak-ng", "-v", "en-us", "-s", "165", "-p", "55", "-w", wav, text])
+              run(["ffmpeg", "-y", "-v", "error", "-i", wav, str(out_mp3)])
+              return _spread_words(text, duration(out_mp3))
+
+
+          def pick_engine(voice, rate, tmp):
+              """test the voices once and use ONE engine for the whole reel: edge (best) -> gtts -> espeak"""
+              t = tmp / "probe.mp3"
+              for name, fn in (("edge", lambda: tts_edge("Testing the voice.", voice, rate, t)),
+                               ("gtts", lambda: tts_gtts("Testing the voice.", t)),
+                               ("espeak", lambda: tts_espeak("Testing the voice.", t))):
+                  try:
+                      fn()
+                      print(f"» voice engine: {name}")
+                      return name
+                  except BaseException as e:
+                      print(f"! voice engine {name} unavailable: {str(e)[:120]}")
+              sys.exit("no text-to-speech engine worked. Use your own voiceover with --audio.")
 
 
           def tts_fake(text, out_mp3):
@@ -370,7 +414,7 @@ jobs:
               ap.add_argument("--uppercase", action="store_true")
               ap.add_argument("--engine-dir", default=str(HERE / "engine"))
               ap.add_argument("--render-width", type=int, default=720, help="3D render width (height = 16/9 of it)")
-              ap.add_argument("--tts-engine", default="edge", choices=["edge", "fake"], help=argparse.SUPPRESS)
+              ap.add_argument("--tts-engine", default="edge", choices=["edge", "fake", "gtts", "espeak"], help=argparse.SUPPRESS)
               ap.add_argument("--words-json", help=argparse.SUPPRESS)
               a = ap.parse_args()
 
@@ -424,11 +468,16 @@ jobs:
                           s["dur"] = max(end - s["start"], 0.5)
                   else:
                       print(f"» generating voiceover ({a.voice}), {len(shots)} lines…")
+                      engine = a.tts_engine if a.tts_engine != "edge" else pick_engine(a.voice, a.rate, tmp)
                       wavs, t0 = [], 0.0
                       for k, s in enumerate(shots):
                           mp3 = tmp / f"line{k:02d}.mp3"
-                          if a.tts_engine == "fake":
+                          if engine == "fake":
                               lw = tts_fake(s["text"], mp3)
+                          elif engine == "gtts":
+                              lw = tts_gtts(s["text"], mp3)
+                          elif engine == "espeak":
+                              lw = tts_espeak(s["text"], mp3)
                           else:
                               lw = tts_edge(s["text"], a.voice, a.rate, mp3)
                           wav = tmp / f"line{k:02d}.wav"
