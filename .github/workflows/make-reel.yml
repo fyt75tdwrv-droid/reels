@@ -22,7 +22,7 @@ on:
       story:
         description: "Story (it automatically starts with the intro): [scene] words | [scene] words | ...   (scenes: street house room living stadium bus heli trophy hill)"
         required: true
-        default: "[street] everybody ignores the old golden mailbox at the end of the street, except me. | [street run] Huss, huss, huss. | [portrait who=mail bg=post face=wow pose=stand] The mailman says nobody has opened it in fifty years, because the last person who did, vanished. | [portrait who=chef bg=bakery face=angry pose=stand] The baker says it eats whoever touches it. | [portrait who=granny bg=home face=wow pose=stand] And grandma says never walk past it after sunset. | [house] But every single night, it glowed through my window, like it was calling my name. | [room night=1] So at midnight, I grabbed my flashlight, and crept out of bed. | [street run dog=1 night=1] Huss, huss, huss. I ran down the empty street, with my dog right behind me. | [street dog=1 night=1] The whole town was asleep, and the golden mailbox was humming. | [portrait who=hero face=wow bg=out pose=stand] I took a deep breath, and pulled the little door open. | [portrait who=hero face=smile bg=home pose=stand] Inside, there was one dusty letter, and it had my name on it. | [portrait who=hero face=wow bg=photos pose=stand] It said, dear me, if you are reading this, you are the bravest kid in town. | [hill run] Follow the golden road behind the hill, where nobody has ever walked. | [hill sprint] So I ran until sunrise, my heart pounding, with my dog next to me. Huss, huss, huss. | [heli dog=1] And there it was, a landing pad, with a helicopter waiting, and a pilot waving at me. | [portrait who=mail bg=post face=laugh pose=stand] He said, welcome kid, we have waited fifty years for someone to open that mailbox. | [trophy dog=1 granny=1] They gave me a golden trophy, and then grandma showed up, smiling. | [portrait who=granny bg=photos face=laugh pose=stand] She said, honey, I wrote that letter myself, to find one brave kid. | [portrait who=chef bg=bakery face=wow pose=stand] Even the baker cried, and promised to never say it eats people again. | [street dog=1] Now the whole town gets a golden letter every month, and everybody opens it. | [street run dog=1] Everybody in this town opens their mail, except me. I'm the new mailman. Huss."
+        default: "[street] everybody freezes when the clock strikes three, except me. | [street run] Huss, huss, huss. | [portrait who=mail bg=post face=wow pose=stand] The mailman freezes with a letter in his hand. | [portrait who=chef bg=bakery face=wow pose=stand] The baker freezes with a cake halfway out of the oven. | [portrait who=granny bg=home face=wow pose=stand] Even grandma freezes, for exactly one minute. | [house] Every day I shook them, shouted at them, and nothing ever worked. | [street dog=1] Then one afternoon, my dog stared at the top of the hill, and started barking. | [hill run] So I chased him all the way up, past the last house in town. | [hill sprint] Huss, huss, huss. And right there, behind the old town clock, was a tiny red button. | [portrait who=hero face=wow bg=out pose=stand] The sign said, do not press, unless you are brave. | [portrait who=hero face=angry bg=home pose=stand] So of course, I pressed it. | [street run dog=1] Suddenly everything went silent, and the whole world froze, even the clouds. | [portrait who=mail bg=post face=wow pose=stand] The mailman, the baker, the cars, everyone was stuck. | [portrait who=granny bg=photos face=smirk pose=stand] Everyone, except one person, grandma, smiling right at me. | [portrait who=granny bg=photos face=laugh pose=stand] She said, finally, someone found my button. | [portrait who=granny bg=home face=wow pose=stand] I built it fifty years ago, so this busy town could rest for one minute every single day. | [portrait who=hero face=wow bg=photos pose=stand] Then she said, now it's yours, and promise me you will protect it. Huss, huss, huss. | [street dog=1] So I promised, and the whole town took a deep breath. | [portrait who=hero face=smile bg=out pose=stand] Now every day at three, I press the button, and everyone finally gets to rest. | [street run dog=1] Everybody in this town freezes at three o'clock, except me. I'm the one holding the button. Huss."
       intro:
         description: "Opening words said at the start of every reel (leave empty for none)"
         default: "In this town,"
@@ -660,7 +660,7 @@ jobs:
               c.fillStyle = css(o.shirt); c.fillRect(0, 0, w, h);
               if (o.number) { c.fillStyle = 'rgba(255,255,255,.9)'; c.font = 'bold 34px Arial'; c.textAlign = 'center'; c.fillText(o.number, 90, 36); }
               if (o.hoodie) { c.strokeStyle = '#f3e3b0'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(46, 0); c.lineTo(46, 30); c.moveTo(82, 0); c.lineTo(82, 30); c.stroke(); c.fillStyle = '#f3e3b0'; c.beginPath(); c.arc(46, 33, 5, 0, 7); c.arc(82, 33, 5, 0, 7); c.fill(); }
-              if (o.chest) { c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 16; i++) c.fillRect((i * 37 + 11) % 120 + 3, 44 + (i * 53) % 78, 3, 3); c.fillStyle = '#f2b81c'; c.font = '900 38px Impact, Arial Black, Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(o.chest, 64, 86); }
+              if (o.chest) { c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 16; i++) c.fillRect((i * 37 + 11) % 120 + 3, 44 + (i * 53) % 78, 3, 3); c.fillStyle = o.chestCol || '#f2b81c'; c.font = '900 38px Impact, Arial Black, Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(o.chest, 64, 86); }
               if (o.buttons) { c.fillStyle = css(o.buttons); [30, 58, 86].forEach(y => { c.beginPath(); c.arc(64, y, 6, 0, 7); c.fill(); }); }
             });
             const back = canvasTex(128, 128, (c, w, h) => {
@@ -695,6 +695,12 @@ jobs:
             if (o.hat === 'beanie') {
               const bc = o.hatCol; box(body, 1.62, 0.38, 1.52, bc, 0, 5.33, 0); box(body, 1.58, 0.62, 1.48, bc, 0, 5.78, 0); box(body, 1.3, 0.2, 1.2, bc, 0, 6.18, 0);
               if (o.letter) { const lt = canvasTex(64, 64, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#f2b81c'; c.font = '900 56px Impact, Arial Black, Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(o.letter, 32, 34); }); const lp = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), new THREE.MeshLambertMaterial({map: lt, transparent: true})); lp.position.set(0, 5.74, 0.75); body.add(lp); }
+            }
+            if (o.hat === 'band') {
+              box(body, 1.64, 0.34, 1.54, o.hatCol, 0, 5.33, 0);
+              [[-0.5, 0.1, 0.5], [0, 0.35, 0.6], [0.5, 0.15, 0.45], [-0.25, 0.3, -0.1], [0.3, 0.4, -0.2], [0, 0.2, -0.45]].forEach(([x, h, z], i) => box(body, 0.55, 0.5 + h, 0.55, o.hair, x, 5.85 + h * 0.5, z * 0.8));
+              const lt = canvasTex(64, 64, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#ffffff'; c.font = '900 52px Georgia, Times New Roman, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('H', 32, 34); });
+              const lp = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), new THREE.MeshLambertMaterial({map: lt, transparent: true})); lp.position.set(0, 5.33, 0.78); body.add(lp);
             }
             if (o.hat === 'chef') { box(body, 1.62, 0.4, 1.52, 0xffffff, 0, 5.4, 0); box(body, 1.85, 1.0, 1.75, 0xffffff, 0, 6.1, 0); box(body, 2.05, 0.7, 1.95, 0xffffff, 0, 6.85, 0); }
             if (o.hat === 'top') { box(body, 2.5, 0.14, 2.3, 0x1c1c1c, 0, 5.4, 0); box(body, 1.5, 1.7, 1.4, 0x1c1c1c, 0, 6.3, 0); box(body, 1.56, 0.3, 1.46, 0xc0272d, 0, 5.72, 0); }
@@ -734,7 +740,7 @@ jobs:
             }
           }
           const HERO = () => makeChar({shirt: 0x6db6f0, pants: 0x1c1c1c, hair: 0xe8b04a});
-          const HEROH = (o = {}) => makeChar(Object.assign({shirt: 0x2f5fd0, pants: 0x274fb5, hair: 0x5a3a22, hat: 'beanie', hatCol: 0x2b5fd0, letter: 'H', hoodie: true, chest: 'HUSS', shoes: 0xf2f2f2, face: 'smile'}, o));
+          const HEROH = (o = {}) => makeChar(Object.assign({shirt: 0xd42a2a, pants: 0xb71f26, hair: 0x5a3a22, hat: 'band', hatCol: 0xd42a2a, hoodie: false, chest: 'HUSS', chestCol: '#ffffff', shoes: 0xf2f2f2, face: 'smile'}, o));
           const CAST = {
             chef: o => makeChar(Object.assign({shirt: 0xffffff, pants: 0xf2f2f2, hair: 0x3b2a1a, hat: 'chef', face: 'angry', buttons: 0xcfcfcf, shoes: 0x3b2a1a}, o)),
             mail: o => makeChar(Object.assign({shirt: 0x3a5f94, pants: 0x25364f, hair: 0x2b1d12, hat: 'top', face: 'wow', bag: true, shoes: 0x111111}, o)),
@@ -1583,7 +1589,7 @@ jobs:
               const u = clamp(t / Math.max(1, d), 0, 1), V = v || 'close';
               if (V === 'wide') look(-4 + u * 2, 5, 30 - u * 3, 0, 3.8, 0, 58);
               else if (V === 'low') look(-2 + u * 2, 2.2, 19 - u * 2, 0, 5.2, 0, 58);
-              else look(Math.sin(t * 0.7) * 1.0, 4.0, 16.5 - u * 3, 0, 4.4 + (sit ? -0.6 : 0), 0, 58);
+              else { zoomOverride = 0.72; look(Math.sin(t * 0.7) * 1.0, 4.0, 16.5 - u * 3, 0, 4.4 + (sit ? -0.6 : 0), 0, 58); zoomOverride = null; }
             }};
           };
 
