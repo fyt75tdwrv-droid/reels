@@ -22,7 +22,7 @@ on:
       story:
         description: "Story (it automatically starts with the intro): [scene] words | [scene] words | ...   (scenes: street house room living stadium bus heli trophy hill)"
         required: true
-        default: "[street] everybody freezes when the clock strikes three, except me. | [street run] Huss, huss, huss. | [portrait who=mail bg=post face=wow pose=stand] The mailman freezes with a letter in his hand. | [portrait who=chef bg=bakery face=wow pose=stand] The baker freezes with a cake halfway out of the oven. | [portrait who=granny bg=home face=wow pose=stand] Even grandma freezes, for exactly one minute. | [house] Every day I shook them, shouted at them, and nothing ever worked. | [street dog=1] Then one afternoon, my dog stared at the top of the hill, and started barking. | [hill run] So I chased him all the way up, past the last house in town. | [hill sprint] Huss, huss, huss. And right there, behind the old town clock, was a tiny red button. | [portrait who=hero face=wow bg=out pose=stand] The sign said, do not press, unless you are brave. | [portrait who=hero face=angry bg=home pose=stand] So of course, I pressed it. | [street run dog=1] Suddenly everything went silent, and the whole world froze, even the clouds. | [portrait who=mail bg=post face=wow pose=stand] The mailman, the baker, the cars, everyone was stuck. | [portrait who=granny bg=photos face=smirk pose=stand] Everyone, except one person, grandma, smiling right at me. | [portrait who=granny bg=photos face=laugh pose=stand] She said, finally, someone found my button. | [portrait who=granny bg=home face=wow pose=stand] I built it fifty years ago, so this busy town could rest for one minute every single day. | [portrait who=hero face=wow bg=photos pose=stand] Then she said, now it's yours, and promise me you will protect it. Huss, huss, huss. | [street dog=1] So I promised, and the whole town took a deep breath. | [portrait who=hero face=smile bg=out pose=stand] Now every day at three, I press the button, and everyone finally gets to rest. | [street run dog=1] Everybody in this town freezes at three o'clock, except me. I'm the one holding the button. Huss."
+        default: "[street dog=1] everybody's dog can talk, except mine. | [street run dog=1] Huss, huss, huss. | [portrait who=mail bg=post face=laugh pose=stand] The mailman's dog tells him all the news every morning. | [portrait who=chef bg=bakery face=wow pose=stand] The baker's dog tells him exactly when the bread is ready. | [portrait who=granny bg=home face=laugh pose=stand] And grandma's dog gives her advice, about everything. | [house] But my dog, Biscuit, just sits there, and wags his tail. | [street dog=1] Everyone laughed, and said my dog was broken. | [portrait who=hero face=angry bg=home pose=stand] I told them he's just shy, but secretly, I was getting worried. | [room night=1] Then one night, I heard a tiny voice whispering from the living room. | [street run dog=1 night=1] Huss, huss, huss. I followed it outside, and there was Biscuit, sitting under the moon, talking to a shadow. | [portrait who=hero face=wow bg=out pose=stand] He turned to me and said, shhh, I'm the boss of every dog in this town. | [street dog=1 night=1] And then every dog came out of the dark, and bowed to him. | [portrait who=hero face=wow bg=photos pose=stand] He said, I only stay silent, so the humans never find out our secret. | [portrait who=hero face=smile bg=home pose=stand] So I promised to keep it, and Biscuit wagged his tail, like always. Huss, huss, huss. | [trophy dog=1] The next morning, the dogs gave him a golden bone, for protecting the whole town. | [portrait who=granny bg=photos face=laugh pose=stand] Even grandma's dog winked at me, and I winked right back. | [street dog=1] Now whenever the town's dogs have a problem, they all look at him. | [street run dog=1] Everybody's dog in this town talks, except mine. He's the boss of them all. Huss."
       intro:
         description: "Opening words said at the start of every reel (leave empty for none)"
         default: "In this town,"
@@ -982,10 +982,10 @@ jobs:
             const hero = HERO(); hero.o.pack = true; const h2 = HEROH({pack: true}); g.add(h2.g);
             const st = {cursor: 6, base: 6, sp: 2.6};
             const cams = [
-              p => [p.x, p.y + 6.5, p.z + 15, p.x, p.y + 4, p.z - 8],
-              p => [p.x - 12, p.y + 3.8, p.z - 3, p.x, p.y + 3.2, p.z - 2.5],
-              p => [p.x + 1.8, p.y + 9.2, p.z - 12, p.x, p.y + 3.4, p.z],
-              p => [p.x + 3, p.y + 9, p.z + 15, p.x + 3, p.y + 3, p.z - 14]
+              p => [p.x, p.y + 9, p.z - 13, p.x, p.y + 3.4, p.z],
+              p => [p.x + 4, p.y + 10, p.z - 15, p.x, p.y + 3.4, p.z],
+              p => [p.x - 3.5, p.y + 8.5, p.z - 11, p.x, p.y + 3.4, p.z],
+              p => [p.x, p.y + 11.5, p.z - 18, p.x, p.y + 3, p.z]
             ];
             return {group: g, sky: SKY, fog: [120, 330], update(t, d, v) {
               const run = v === 'run' || v === 'sprint'; const sp = run ? 9.5 : 4.4;
@@ -1266,7 +1266,7 @@ jobs:
             const gold = new THREE.MeshBasicMaterial({color: 0xffcf2e}), post = box(g, 0.5, 3.2, 0.5, 0x3a2f28, 9, 1.6, zc - 2.0);
             box(g, 3, 2.4, 2, gold, 9, 4.4, zc - 2.0); box(g, 3, 0.5, 2.2, 0xd9a400, 9, 5.8, zc - 2.0); box(g, 0.3, 1.4, 0.3, 0xd8262d, 10.8, 5.6, zc - 2.0); box(g, 0.9, 0.4, 0.2, 0xd8262d, 11.3, 6.2, zc - 2.0);
             const halo = new THREE.Mesh(new THREE.SphereGeometry(3.2, 14, 10), new THREE.MeshBasicMaterial({color: 0xffe27a, transparent: true, opacity: 0.22})); halo.position.set(9, 4.6, zc - 2.0); g.add(halo);
-            const cams = [f => [f.x - 4, 4.6, 3, f.x + 7, 3.4, zc], f => [f.x + 17, 3.8, zc + 6, f.x, 3.4, zc], f => [f.x - 12, 4.8, zc + 8, f.x + 3, 3.4, zc], f => [f.x + 5, 12, zc + 17, f.x + 7, 2, zc - 2]];
+            const cams = [f => [f.x + 13, 3.8, zc + 7.5, f.x, 3.4, zc], f => [f.x + 9, 3.2, zc + 9.5, f.x, 3.4, zc], f => [f.x + 17, 4.6, zc + 6.5, f.x, 3.4, zc], f => [f.x + 12, 8.5, zc + 10, f.x, 3, zc]];
             return {group: g, sky: SKY, fog: [200, 520], update(t, d, v, pr, gt) {
               st.update(gt);
               const run = v === 'run', sp = run ? 10.5 : 5, x = (run ? -24 : -12) + sp * t;
