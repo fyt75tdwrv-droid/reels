@@ -45,7 +45,7 @@ on:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
 
@@ -129,12 +129,35 @@ jobs:
           TAG = re.compile(r"^\s*\[([^\]]*)\]\s*(.*)$")
 
 
+          STYLE_OVERRIDE = {}
+
+
+          def make_style():
+              """every reel gets its own look: hero colour, sky, kind of town, season. Pin any of them with a line
+              '@style hero=green theme=sunset town=suburb season=autumn' in the story."""
+              r = random.SystemRandom()
+              st = dict(hero=r.choice(["red", "blue", "green", "purple", "orange"]),
+                        theme=r.choice(["day", "day", "sunset", "overcast", "dawn"]),
+                        town=r.choice(["shops", "suburb", "mixed"]),
+                        season=r.choice(["summer", "summer", "autumn", "spring"]),
+                        seed=str(r.randrange(1, 10**6)))
+              st.update(STYLE_OVERRIDE)
+              print("» look:", " ".join(f"{k}={v}" for k, v in st.items()))
+              return st
+
+
           def parse_story(text):
               """-> list of dict(scene, variant, params, text). scene=None for untagged lines."""
               shots = []
               for raw in text.splitlines():
                   line = raw.strip()
                   if not line or line.startswith("#"):
+                      continue
+                  if line.lower().startswith("@style"):
+                      for tok in line.split()[1:]:
+                          if "=" in tok:
+                              k, v = tok.split("=", 1)
+                              STYLE_OVERRIDE[k.lower()] = v
                       continue
                   m = TAG.match(line)
                   if not m:
@@ -413,7 +436,7 @@ jobs:
               ap.add_argument("--color", default="FFFFFF")
               ap.add_argument("--uppercase", action="store_true")
               ap.add_argument("--engine-dir", default=str(HERE / "engine"))
-              ap.add_argument("--render-width", type=int, default=720, help="3D render width (height = 16/9 of it)")
+              ap.add_argument("--render-width", type=int, default=576, help="3D render width (height = 16/9 of it)")
               ap.add_argument("--tts-engine", default="edge", choices=["edge", "fake", "gtts", "espeak"], help=argparse.SUPPRESS)
               ap.add_argument("--words-json", help=argparse.SUPPRESS)
               a = ap.parse_args()
@@ -426,6 +449,9 @@ jobs:
               if not a.story:
                   sys.exit("give --story")
               shots = parse_story(Path(a.story).read_text(encoding="utf-8"))
+              _style = make_style()
+              for _sh in shots:
+                  _sh["params"] = {**_style, **_sh["params"]}
               if not shots:
                   sys.exit("the story file is empty")
               if a.intro.strip() and not a.audio:
@@ -592,7 +618,7 @@ jobs:
           const cloudMats = [];
 
           // ---------------------------------------------------------------- helpers
-          let seed = 7;
+          let seed = 7; let STYLE = {};
           const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
           const pick = a => a[Math.floor(rnd() * a.length)];
           const css = c => '#' + c.toString(16).padStart(6, '0');
@@ -617,7 +643,7 @@ jobs:
           function tree(p, x, z, s = 1, y = 0) {
             const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s);
             box(g, 0.9, 3, 0.9, 0x7a4e2d, 0, 1.5, 0);
-            const l = new THREE.Mesh(new THREE.IcosahedronGeometry(2.6, 0), new THREE.MeshLambertMaterial({color: pick([0x3f9e3a, 0x4cae42, 0x37903a]), flatShading: true}));
+            const l = new THREE.Mesh(new THREE.IcosahedronGeometry(2.6, 0), new THREE.MeshLambertMaterial({color: pick(STYLE.season === 'autumn' ? [0xe0822a, 0xd24a2a, 0xe8b02a] : STYLE.season === 'spring' ? [0xf2a6c8, 0x8fd16a, 0xf7c6dc] : [0x3f9e3a, 0x4cae42, 0x37903a]), flatShading: true}));
             l.position.y = 4.6; g.add(l); p.add(g); return g;
           }
           function cloud(p, x, y, z, s = 1) {
@@ -740,7 +766,8 @@ jobs:
             }
           }
           const HERO = () => makeChar({shirt: 0x6db6f0, pants: 0x1c1c1c, hair: 0xe8b04a});
-          const HEROH = (o = {}) => makeChar(Object.assign({shirt: 0xd42a2a, pants: 0xb71f26, hair: 0x5a3a22, hat: 'band', hatCol: 0xd42a2a, hoodie: false, chest: 'HUSS', chestCol: '#ffffff', shoes: 0xf2f2f2, face: 'smile'}, o));
+          const HPAL = {red: [0xd42a2a, 0xb71f26], blue: [0x2f5fd0, 0x274fb5], green: [0x2fa84f, 0x23863d], purple: [0x8a4fd6, 0x6b3bb0], orange: [0xf08a24, 0xc9671a]};
+          const HEROH = (o = {}) => { const pal = HPAL[STYLE.hero] || HPAL.red; return makeChar(Object.assign({shirt: pal[0], pants: pal[1], hair: 0x5a3a22, hat: 'band', hatCol: pal[0], hoodie: false, chest: 'HUSS', chestCol: '#ffffff', shoes: 0xf2f2f2, face: 'smile'}, o)); };
           const CAST = {
             chef: o => makeChar(Object.assign({shirt: 0xffffff, pants: 0xf2f2f2, hair: 0x3b2a1a, hat: 'chef', face: 'angry', buttons: 0xcfcfcf, shoes: 0x3b2a1a}, o)),
             mail: o => makeChar(Object.assign({shirt: 0x3a5f94, pants: 0x25364f, hair: 0x2b1d12, hat: 'top', face: 'wow', bag: true, shoes: 0x111111}, o)),
@@ -789,6 +816,9 @@ jobs:
           const moon = new THREE.Sprite(new THREE.SpriteMaterial({map: moonTex, transparent: true, depthWrite: false, fog: false})); moon.scale.set(80, 80, 1); scene.add(moon);
           const SKYS = {
             day: {top: 0x3a96ee, mid: 0x6fbaf7, hor: 0xe2f2ff, sun: 0xfff0c4, hemiSky: 0xdfeeff, hemiGnd: 0x8a9a70, hemi: 0.85, sunI: 1.45, sunC: 0xfff1d6, cloud: 0xffffff},
+            sunset: {top: 0x3b4a9a, mid: 0xe8796a, hor: 0xffc78a, sun: 0xffb066, hemiSky: 0xffd9b0, hemiGnd: 0x7a6a50, hemi: 0.8, sunI: 1.25, sunC: 0xffb982, cloud: 0xffd0b8},
+            overcast: {top: 0x8c9aa8, mid: 0xa9b6c2, hor: 0xd5dde4, sun: 0xe8edf2, hemiSky: 0xe6ecf2, hemiGnd: 0x8a9488, hemi: 1.05, sunI: 0.75, sunC: 0xf2f4f8, cloud: 0xe4e9ee},
+            dawn: {top: 0x6f7fd8, mid: 0xf2a6c8, hor: 0xffe1c8, sun: 0xffd4b0, hemiSky: 0xffe8e0, hemiGnd: 0x8a8070, hemi: 0.85, sunI: 1.1, sunC: 0xffd2b8, cloud: 0xffe8f0},
             night: {top: 0x040817, mid: 0x0a1536, hor: 0x24336a, sun: 0x000000, hemiSky: 0x8fa6ff, hemiGnd: 0x1c2442, hemi: 0.75, sunI: 0.7, sunC: 0x9db4ff, cloud: 0x2c3560}
           };
           function noiseTex(base, vary, rep, lines) {
@@ -904,7 +934,7 @@ jobs:
           function street(g, o) {
             o = Object.assign({len: 260, R: 7, sw: 5, far: 'shops', near: 'houses', lanes: [1, -1], ncars: 7, npeds: 9, skip: null, clear: null}, o);
             const R = o.R, sw = o.sw, len = o.len, S2 = new THREE.Group(); g.add(S2);
-            { const gt2 = noiseTex(0x6cbf4a, 28, 120); box(S2, len + 400, 1, 420, matMap(gt2), 0, -0.55, 0); }
+            { const gt2 = noiseTex(STYLE.season === 'autumn' ? 0xa8a04a : 0x6cbf4a, 28, 120); box(S2, len + 400, 1, 420, matMap(gt2), 0, -0.55, 0); }
             { const at = noiseTex(0x4a4d53, 22, 1); at.repeat.set(len / 12, 2 * R / 12); box(S2, len, 0.2, 2 * R, matMap(at), 0, 0, 0); }
             for (let x = -len / 2; x < len / 2; x += 8) box(S2, 3.6, 0.04, 0.35, 0xf2f2f2, x, 0.11, 0);
             [-1, 1].forEach(s => {
@@ -1258,23 +1288,31 @@ jobs:
           // ---- street: shops, houses, sidewalks, cars and people
           S.street = () => {
             const g = new THREE.Group();
-            const st = street(g, {far: 'shops', near: 'houses', ncars: 8, npeds: 12});
+            const kinds = {shops: ['shops', 'houses'], suburb: ['houses', 'houses'], mixed: ['shops', 'shops']}[STYLE.town] || ['shops', 'houses'];
+            const st = street(g, {far: kinds[0], near: kinds[1], ncars: 8, npeds: 12});
             clouds(g, 10, 260, 55, -120);
             const hero = HEROH({pack: true}); g.add(hero.g);
             const dog = makeDog(); g.add(dog.g);
             const zc = -9.4;
-            const gold = new THREE.MeshBasicMaterial({color: 0xffcf2e}), post = box(g, 0.5, 3.2, 0.5, 0x3a2f28, 9, 1.6, zc - 2.0);
-            box(g, 3, 2.4, 2, gold, 9, 4.4, zc - 2.0); box(g, 3, 0.5, 2.2, 0xd9a400, 9, 5.8, zc - 2.0); box(g, 0.3, 1.4, 0.3, 0xd8262d, 10.8, 5.6, zc - 2.0); box(g, 0.9, 0.4, 0.2, 0xd8262d, 11.3, 6.2, zc - 2.0);
-            const halo = new THREE.Mesh(new THREE.SphereGeometry(3.2, 14, 10), new THREE.MeshBasicMaterial({color: 0xffe27a, transparent: true, opacity: 0.22})); halo.position.set(9, 4.6, zc - 2.0); g.add(halo);
-            const cams = [f => [f.x + 13, 3.8, zc + 7.5, f.x, 3.4, zc], f => [f.x + 9, 3.2, zc + 9.5, f.x, 3.4, zc], f => [f.x + 17, 4.6, zc + 6.5, f.x, 3.4, zc], f => [f.x + 12, 8.5, zc + 10, f.x, 3, zc]];
+            // golden mailbox prop (only visible when a shot asks for mailbox=1)
+            const mbx = new THREE.Group(); g.add(mbx);
+            box(mbx, 0.5, 3.2, 0.5, 0x3a2f28, 9, 1.6, zc - 2.0); box(mbx, 3, 2.4, 2, new THREE.MeshBasicMaterial({color: 0xffcf2e}), 9, 4.4, zc - 2.0); box(mbx, 3, 0.5, 2.2, 0xd9a400, 9, 5.8, zc - 2.0);
+            // the camera stands still in front of the hero and he walks straight at it; cuts re-place it
+            const CUT = 1.9, dz = [2.4, 3.4, 1.6, 2.8], dh = [3.6, 2.4, 4.4, 6.2], dd = [1.0, 0.85, 1.2, 1.05];
             return {group: g, sky: SKY, fog: [200, 520], update(t, d, v, pr, gt) {
               st.update(gt);
-              const run = v === 'run', sp = run ? 10.5 : 5, x = (run ? -24 : -12) + sp * t;
-              hero.g.position.set(x, 0.3, zc + 0.5); hero.g.rotation.y = Math.PI / 2; pose(hero, run ? 'run' : 'walk', t);
-              let f = {x, z: zc};
+              mbx.visible = !!pr.mailbox;
+              const run = v === 'run', sp = run ? 10.5 : 4.8, x0 = 75 - (((gt - t) * 13.7) % 120);
+              const seg = Math.floor(t / CUT), ts = seg * CUT, k = seg % 4;
+              const x = x0 - sp * t, hz = zc + 0.5;
+              hero.g.position.set(x, 0.3, hz); hero.g.rotation.y = -Math.PI / 2; pose(hero, run ? 'run' : 'walk', t);
+              let fx = x;
               dog.g.visible = !!pr.dog;
-              if (pr.dog) { const dx = x + (run ? 12 : 7) + Math.sin(t * 3) * 1.2; dog.g.position.set(dx, 0.3, zc - 0.2 + Math.sin(t * 2) * 0.6); dog.g.rotation.y = Math.PI / 2; dogPose(dog, 'run', t); f = {x: (x + dx) / 2, z: zc}; }
-              const k = cams[cutIdx(t, cams.length, 1.9)]; look(...k(f), 60); halo.scale.setScalar(1 + Math.sin(gt * 3) * 0.08);
+              if (pr.dog) { const dx = x + 1.5 + Math.sin(t * 3) * 0.6; dog.g.position.set(dx, 0.3, hz + 1.8 + Math.sin(t * 2) * 0.3); dog.g.rotation.y = -Math.PI / 2; dogPose(dog, 'run', t); }
+              const dist = (run ? 24 : 15) * dd[k], cx = x0 - sp * ts - dist;
+              look(cx, dh[k], hz + dz[k], x, 3.4, hz, 58);
+              // keep walkers out of the camera's line of sight
+              st.hidePeds && st.hidePeds(cx - 1, x + 3, hz, 2.6);
             }};
           };
 
@@ -1850,6 +1888,7 @@ jobs:
           window.sceneNames = () => Object.keys(S);
           let gBase = 0, gPrev = 0;
           window.renderShot = (name, variant, params, t, d) => {
+            if (!STYLE.set) { STYLE = Object.assign({set: 1}, params || {}); seed = (parseInt(STYLE.seed) || 7) | 0; }
             if (t === 0) { gBase += gPrev; gPrev = d; }
             const gt = gBase + t;
             if (!S[name]) throw new Error('unknown scene: ' + name);
@@ -1862,7 +1901,7 @@ jobs:
               scene.fog = new THREE.Fog(0xd6ecff, built[name].fog[0] * 0.8, built[name].fog[1] * 1.15);
             }
             const night = !!(params && params.night);
-            const K = night ? SKYS.night : SKYS.day;
+            const K = night ? SKYS.night : (SKYS[params && params.theme] || SKYS.day);
             skyMat.uniforms.top.value.set(K.top); skyMat.uniforms.mid.value.set(K.mid); skyMat.uniforms.hor.value.set(K.hor); skyMat.uniforms.sunCol.value.set(K.sun);
             scene.background = null; scene.fog.color.set(K.hor);
             hemi.intensity = K.hemi; hemi.color.set(K.hemiSky); hemi.groundColor.set(K.hemiGnd);
