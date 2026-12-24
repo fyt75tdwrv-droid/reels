@@ -22,7 +22,7 @@ on:
       story:
         description: "Story (it automatically starts with the intro): [scene] words | [scene] words | ...   (scenes: street house room living stadium bus heli trophy hill)"
         required: true
-        default: "[street dog=1] everybody's dog can talk, except mine. | [street run dog=1] Huss, huss, huss. | [portrait who=mail bg=post face=laugh pose=stand] The mailman's dog tells him all the news every morning. | [portrait who=chef bg=bakery face=wow pose=stand] The baker's dog tells him exactly when the bread is ready. | [portrait who=granny bg=home face=laugh pose=stand] And grandma's dog gives her advice, about everything. | [house] But my dog, Biscuit, just sits there, and wags his tail. | [street dog=1] Everyone laughed, and said my dog was broken. | [portrait who=hero face=angry bg=home pose=stand] I told them he's just shy, but secretly, I was getting worried. | [room night=1] Then one night, I heard a tiny voice whispering from the living room. | [street run dog=1 night=1] Huss, huss, huss. I followed it outside, and there was Biscuit, sitting under the moon, talking to a shadow. | [portrait who=hero face=wow bg=out pose=stand] He turned to me and said, shhh, I'm the boss of every dog in this town. | [street dog=1 night=1] And then every dog came out of the dark, and bowed to him. | [portrait who=hero face=wow bg=photos pose=stand] He said, I only stay silent, so the humans never find out our secret. | [portrait who=hero face=smile bg=home pose=stand] So I promised to keep it, and Biscuit wagged his tail, like always. Huss, huss, huss. | [trophy dog=1] The next morning, the dogs gave him a golden bone, for protecting the whole town. | [portrait who=granny bg=photos face=laugh pose=stand] Even grandma's dog winked at me, and I winked right back. | [street dog=1] Now whenever the town's dogs have a problem, they all look at him. | [street run dog=1] Everybody's dog in this town talks, except mine. He's the boss of them all. Huss."
+        default: "[street dog=1] everybody's dog can talk, except mine. | [street run dog=1] Huss, huss, huss. | [portrait who=mail bg=post face=laugh pose=stand] The mailman's dog tells him all the news every morning. | [portrait who=chef bg=bakery face=wow pose=stand] The baker's dog tells him exactly when the bread is ready. | [portrait who=granny bg=cosy face=laugh pose=stand] And grandma's dog gives her advice, about everything. | [house] But my dog, Biscuit, just sits there, and wags his tail. | [street dog=1] Everyone laughed, and said my dog was broken. | [portrait who=hero face=angry bg=home pose=stand] I told them he's just shy, but secretly, I was getting worried. | [room night=1] Then one night, I heard a tiny voice whispering from the living room. | [street run dog=1 night=1] Huss, huss, huss. I followed it outside, and there was Biscuit, sitting under the moon, talking to a shadow. | [portrait who=hero face=wow bg=out pose=stand] He turned to me and said, shhh, I'm the boss of every dog in this town. | [street dog=1 night=1] And then every dog came out of the dark, and bowed to him. | [portrait who=hero face=wow bg=photos pose=stand] He said, I only stay silent, so the humans never find out our secret. | [portrait who=hero face=smile bg=home pose=stand] So I promised to keep it, and Biscuit wagged his tail, like always. Huss, huss, huss. | [trophy dog=1] The next morning, the dogs gave him a golden bone, for protecting the whole town. | [portrait who=granny bg=cosy face=laugh pose=stand] Even grandma's dog winked at me, and I winked right back. | [street dog=1] Now whenever the town's dogs have a problem, they all look at him. | [street run dog=1] Everybody's dog in this town talks, except mine. He's the boss of them all. Huss."
       intro:
         description: "Opening words said at the start of every reel (leave empty for none)"
         default: "In this town,"
@@ -730,7 +730,7 @@ jobs:
             }
             if (o.hat === 'chef') { box(body, 1.62, 0.4, 1.52, 0xffffff, 0, 5.4, 0); box(body, 1.85, 1.0, 1.75, 0xffffff, 0, 6.1, 0); box(body, 2.05, 0.7, 1.95, 0xffffff, 0, 6.85, 0); }
             if (o.hat === 'top') { box(body, 2.5, 0.14, 2.3, 0x1c1c1c, 0, 5.4, 0); box(body, 1.5, 1.7, 1.4, 0x1c1c1c, 0, 6.3, 0); box(body, 1.56, 0.3, 1.46, 0xc0272d, 0, 5.72, 0); }
-            if (o.bag) { box(body, 1.5, 1.4, 0.7, 0x8a5a2e, 1.0, 2.1, 0.95); box(body, 1.55, 0.5, 0.75, 0x6b4423, 1.0, 2.6, 0.95); const st = box(body, 0.28, 3.3, 0.2, 0x6b4423, 0, 3.3, 0.55); st.rotation.z = 0.55; }
+            if (o.bag) { box(body, 1.4, 1.3, 0.75, 0x8a5a2e, 0.95, 2.2, 0.9); box(body, 1.45, 0.45, 0.8, 0x6b4423, 0.95, 2.7, 0.9); const st = box(body, 0.26, 2.75, 0.12, 0x6b4423, 0.12, 3.45, 0.68); st.rotation.z = 0.72; }
             const ctrl = new THREE.Group(); ctrl.position.set(0, 3.3, 1.95); ctrl.visible = false; body.add(ctrl);
             box(ctrl, 2.3, 0.5, 1.0, 0x1b1b1b); box(ctrl, 0.9, 0.5, 1.1, 0x1b1b1b, -1.0, -0.3, 0.2); box(ctrl, 0.9, 0.5, 1.1, 0x1b1b1b, 1.0, -0.3, 0.2);
             box(ctrl, 0.34, 0.2, 0.34, 0xffffff, -0.6, 0.35, 0.1); box(ctrl, 0.34, 0.2, 0.34, 0xffffff, 0.6, 0.35, 0.1); box(ctrl, 0.7, 0.14, 0.2, 0x555555, 0, 0.3, -0.3);
@@ -767,7 +767,7 @@ jobs:
           }
           const HERO = () => makeChar({shirt: 0x6db6f0, pants: 0x1c1c1c, hair: 0xe8b04a});
           const HPAL = {red: [0xd42a2a, 0xb71f26], blue: [0x2f5fd0, 0x274fb5], green: [0x2fa84f, 0x23863d], purple: [0x8a4fd6, 0x6b3bb0], orange: [0xf08a24, 0xc9671a]};
-          const HEROH = (o = {}) => { const pal = HPAL[STYLE.hero] || HPAL.red; return makeChar(Object.assign({shirt: pal[0], pants: pal[1], hair: 0x5a3a22, hat: 'band', hatCol: pal[0], hoodie: false, chest: 'HUSS', chestCol: '#ffffff', shoes: 0xf2f2f2, face: 'smile'}, o)); };
+          const HEROH = (o = {}) => { const pal = HPAL[STYLE.hero] || HPAL.red; return makeChar(Object.assign({shirt: pal[0], pants: pal[1], hair: 0x5a3a22, hat: 'band', hatCol: pal[0], hoodie: false, scale: 0.9, chest: 'HUSS', chestCol: '#ffffff', shoes: 0xf2f2f2, face: 'smile'}, o)); };
           const CAST = {
             chef: o => makeChar(Object.assign({shirt: 0xffffff, pants: 0xf2f2f2, hair: 0x3b2a1a, hat: 'chef', face: 'angry', buttons: 0xcfcfcf, shoes: 0x3b2a1a}, o)),
             mail: o => makeChar(Object.assign({shirt: 0x3a5f94, pants: 0x25364f, hair: 0x2b1d12, hat: 'top', face: 'wow', bag: true, shoes: 0x111111}, o)),
@@ -968,7 +968,7 @@ jobs:
             for (let i = 0; i < o.ncars; i++) { const lane = o.lanes[i % o.lanes.length], cg = car(pick(cols)); S2.add(cg); cars.push({g: cg, lane, sp: 7 + rnd() * 6, x0: rnd() * 220}); }
             const peds = [];
             for (let i = 0; i < o.npeds; i++) { const c = makeChar(PEDCOL()); S2.add(c.g); peds.push({c, side: i % 2 ? 1 : -1, dir: rnd() < 0.5 ? 1 : -1, sp: 2.4 + rnd() * 2.2, x0: rnd() * 200, off: (rnd() - 0.5) * 2}); }
-            return {S: S2, update(gt) {
+            return {S: S2, hidePeds(x1, x2, z, w) { peds.forEach(p => { const q = p.c.g.position; p.c.g.visible = !(q.x > x1 && q.x < x2 && Math.abs(q.z - z) < w); }); cars.forEach(c => { const q = c.g.position; c.g.visible = !(q.x > x1 && q.x < x2 && Math.abs(q.z - z) < w + 3); }); }, update(gt) {
               cars.forEach(c => { c.g.position.set(wrap(c.x0 + c.lane * c.sp * gt, 220), 0.1, c.lane * R * 0.5); c.g.rotation.y = c.lane > 0 ? 0 : Math.PI; });
               peds.forEach(p => { p.c.g.position.set(wrap(p.x0 + p.dir * p.sp * gt, 220), 0.3, p.side * (R + sw * 0.5) + p.off + (p.side < 0 ? -0.6 : 0.6)); p.c.g.rotation.y = p.dir > 0 ? Math.PI / 2 : -Math.PI / 2; pose(p.c, 'walk', gt * p.sp / 3.6); });
             }};
@@ -1297,22 +1297,26 @@ jobs:
             // golden mailbox prop (only visible when a shot asks for mailbox=1)
             const mbx = new THREE.Group(); g.add(mbx);
             box(mbx, 0.5, 3.2, 0.5, 0x3a2f28, 9, 1.6, zc - 2.0); box(mbx, 3, 2.4, 2, new THREE.MeshBasicMaterial({color: 0xffcf2e}), 9, 4.4, zc - 2.0); box(mbx, 3, 0.5, 2.2, 0xd9a400, 9, 5.8, zc - 2.0);
-            // the camera stands still in front of the hero and he walks straight at it; cuts re-place it
+            // several camera set-ups so reels do not all follow the hero the same way
             const CUT = 1.9, dz = [2.4, 3.4, 1.6, 2.8], dh = [3.6, 2.4, 4.4, 6.2], dd = [1.0, 0.85, 1.2, 1.05];
             return {group: g, sky: SKY, fog: [200, 520], update(t, d, v, pr, gt) {
               st.update(gt);
               mbx.visible = !!pr.mailbox;
-              const run = v === 'run', sp = run ? 10.5 : 4.8, x0 = 75 - (((gt - t) * 13.7) % 120);
+              const run = v === 'run', sp = run ? 10.5 : 4.8, t0 = gt - t, x0 = 75 - ((t0 * 13.7) % 120);
+              const mode = Math.floor(t0 * 3.1 + (run ? 1 : 0)) % 4;
               const seg = Math.floor(t / CUT), ts = seg * CUT, k = seg % 4;
-              const x = x0 - sp * t, hz = zc + 0.5;
-              hero.g.position.set(x, 0.3, hz); hero.g.rotation.y = -Math.PI / 2; pose(hero, run ? 'run' : 'walk', t);
-              let fx = x;
+              const dirn = mode === 3 ? 1 : -1;                      // mode 3: hero walks away from the camera
+              const x = (dirn < 0 ? x0 : x0 - 45) + dirn * sp * t, hz = zc + 0.5;
+              hero.g.position.set(x, 0.3, hz); hero.g.rotation.y = dirn < 0 ? -Math.PI / 2 : Math.PI / 2; pose(hero, run ? 'run' : 'walk', t);
               dog.g.visible = !!pr.dog;
-              if (pr.dog) { const dx = x + 1.5 + Math.sin(t * 3) * 0.6; dog.g.position.set(dx, 0.3, hz + 1.8 + Math.sin(t * 2) * 0.3); dog.g.rotation.y = -Math.PI / 2; dogPose(dog, 'run', t); }
-              const dist = (run ? 24 : 15) * dd[k], cx = x0 - sp * ts - dist;
-              look(cx, dh[k], hz + dz[k], x, 3.4, hz, 58);
-              // keep walkers out of the camera's line of sight
-              st.hidePeds && st.hidePeds(cx - 1, x + 3, hz, 2.6);
+              if (pr.dog) { dog.g.position.set(x - dirn * 1.6 + Math.sin(t * 3) * 0.6, 0.3, hz + 2.2 + Math.sin(t * 2) * 0.3); dog.g.rotation.y = dirn < 0 ? -Math.PI / 2 : Math.PI / 2; dogPose(dog, 'run', t); }
+              let cam;
+              if (mode === 0) { const dist = (run ? 24 : 15) * dd[k], cx = x0 - sp * ts - dist; cam = [cx, dh[k], hz + dz[k], x, 3.4, hz, 58]; }                 // stands still, hero walks into it
+              else if (mode === 1) { const side = k % 2 ? -1 : 1; cam = [x - 11 - k, 3.4 + k * 0.8, hz + 5 + side * 2.5 + 2, x - 1, 3.4, hz, 60]; }                 // moves ahead of him, 3/4 front
+              else if (mode === 2) { const cx = x0 - sp * ts - (run ? 20 : 12), side = k % 2 ? 7.5 : 10; cam = [cx, 3 + (k % 3) * 1.4, hz + side, x - 2, 3.4, hz, 58]; }  // still camera by the road, he crosses toward it
+              else { cam = [x - 12, 4.4 + (k % 2) * 3, hz + 3 + k, x + 6, 3.4, hz, 60]; }                                                                          // follows from behind-side as he walks away
+              look(...cam);
+              st.hidePeds && st.hidePeds(Math.min(cam[0], x) - 4, Math.max(cam[0], x) + 6, hz, 3.4);
             }};
           };
 
@@ -1609,6 +1613,21 @@ jobs:
             });
             const hw = noiseTex(0x4aa3e8, 8, 4); hw.repeat.set(6, 4); const hf = noiseTex(0xe3a265, 16, 5, 6); hf.repeat.set(6, 6);
             mkRoom('home', matMap(hw), matMap(hf), r => { box(r, 26, 2.2, 7, 0xf26b3a, 0, 1.1, -3.4); box(r, 26, 6, 1.8, 0xf26b3a, 0, 4.2, -6); box(r, 8.2, 0.9, 5.2, 0xf2c200, -6, 2.6, -3); box(r, 8.2, 0.9, 5.2, 0xf2c200, 6, 2.6, -3); box(r, 12, 0.1, 10, 0x9b4fd0, 0, 0.05, 4); });
+            const stripe = canvasTex(128, 128, (c, w, h) => { c.fillStyle = '#f6e6d4'; c.fillRect(0, 0, w, h); c.fillStyle = '#efc1c8'; for (let x = 0; x < w; x += 32) c.fillRect(x, 0, 14, h); c.fillStyle = '#e9a9b6'; for (let x = 0; x < w; x += 32) c.fillRect(x + 14, 0, 2, h); }); stripe.repeat.set(8, 3);
+            const wood = noiseTex(0xb07a4a, 14, 6, 6); wood.repeat.set(6, 6);
+            mkRoom('cosy', matMap(stripe), matMap(wood), r => {
+              box(r, 30, 4.6, 0.5, 0x7a4a2a, 0, 2.3, -6.5); box(r, 30, 0.5, 0.7, 0x5a361e, 0, 4.7, -6.45);
+              box(r, 7, 8, 0.4, 0xffffff, -6.8, 9.5, -6.5); box(r, 5.8, 6.8, 0.45, new THREE.MeshBasicMaterial({color: 0xbfe6ff}), -6.8, 9.5, -6.45); box(r, 5.8, 0.3, 0.5, 0xffffff, -6.8, 9.5, -6.4); box(r, 0.3, 6.8, 0.5, 0xffffff, -6.8, 9.5, -6.4);
+              box(r, 3.2, 3.2, 0.1, 0x8fd16a, -8, 7.6, -6.3); box(r, 2.6, 1.6, 0.1, 0xffffff, -5.4, 8.8, -6.3);
+              box(r, 1.8, 8.6, 0.8, 0xc2415a, -10.4, 9.2, -6.0); box(r, 1.8, 8.6, 0.8, 0xc2415a, -3.2, 9.2, -6.0); box(r, 8.6, 0.3, 0.3, 0xd9a400, -6.8, 13.7, -6.0);
+              [[4.6, 9.4, 0xd8262d], [8.2, 11.6, 0x2b6fd6], [8.2, 7.4, 0xf2c200]].forEach(([x, y, c], i) => { box(r, 2.8, 3.4, 0.35, 0x6b4423, x, y, -6.4); box(r, 2.2, 2.8, 0.37, 0xf5ecd8, x, y, -6.35); box(r, 1.6, 1.8, 0.38, c, x, y, -6.3); });
+              box(r, 2.4, 9.5, 1.8, 0x6b4423, 9.2, 4.75, -5.2); box(r, 1.7, 1.7, 0.3, 0xfff8e1, 9.2, 8.0, -4.2); box(r, 0.15, 0.7, 0.2, 0x222222, 9.2, 8.2, -4.0); box(r, 0.2, 2.2, 0.2, 0xd9a400, 9.2, 4.2, -4.2); box(r, 1.0, 1.0, 0.3, 0xd9a400, 9.2, 3.2, -4.15);
+              box(r, 6.4, 2.4, 3.6, 0xb04a5a, -6.6, 1.2, -3.6); box(r, 6.4, 4.6, 1.2, 0xb04a5a, -6.6, 3.5, -5.2); box(r, 1.0, 3.2, 3.6, 0x93384a, -9.5, 2.0, -3.6); box(r, 1.0, 3.2, 3.6, 0x93384a, -3.7, 2.0, -3.6); box(r, 4.4, 0.9, 3, 0xd9758a, -6.6, 2.7, -3.4);
+              box(r, 0.35, 8, 0.35, 0x3a2f28, 7.2, 4, -3.6); box(r, 2.6, 2.2, 2.6, new THREE.MeshBasicMaterial({color: 0xffe9a8}), 7.2, 8.6, -3.6);
+              box(r, 3, 2.2, 3, 0xc9704a, 4.0, 1.1, -4.2); [0, 1, 2, 3].forEach(i => { const lf = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5, 0), mat(0x3f9e3a)); lf.position.set(4.0 + (i - 1.5) * 0.6, 3.6 + (i % 2) * 0.8, -4.2 + (i % 3 - 1) * 0.4); r.add(lf); });
+              box(r, 16, 0.12, 9, 0xb5495a, 0, 0.06, 1.5); box(r, 14.4, 0.14, 7.6, 0xf1d9a8, 0, 0.07, 1.5); box(r, 12.6, 0.16, 6, 0xc86a78, 0, 0.08, 1.5);
+              box(r, 2.2, 1.4, 1.6, 0xa9753b, -11.5, 0.7, -1.0); [0xf06292, 0x4fc3f7, 0xffd54f].forEach((c, i) => { const yb = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8), mat(c)); yb.position.set(-12 + i * 0.8, 1.7, -1.0); r.add(yb); });
+            });
             const ow = new THREE.Group(); ow.visible = false; g.add(ow); bk.out = ow;
             box(ow, 400, 1, 400, matMap((() => { const t = noiseTex(0x6cbf4a, 26, 90); t.repeat.set(40, 40); return t; })()), 0, -0.55, 0);
             box(ow, 60, 0.3, 14, 0xcfccc6, 0, 0.1, 3); woodFence(ow, 0, -9, 50, 0);
@@ -1617,7 +1636,7 @@ jobs:
             const people = {hero: HEROH(), chef: CAST.chef(), mail: CAST.mail(), granny: CAST.granny(), friend: CAST.friend(), gamer: CAST.gamer(), kid: CAST.kid()};
             Object.values(people).forEach(c => { c.g.visible = false; g.add(c.g); });
             const stool = box(g, 3.4, 2.4, 3.4, 0x7a4a2a, 0, 1.2, 0); stool.visible = false;
-            const DEF = {hero: 'out', chef: 'bakery', mail: 'post', granny: 'home', friend: 'home', gamer: 'home', kid: 'out'};
+            const DEF = {hero: 'out', chef: 'bakery', mail: 'post', granny: 'cosy', friend: 'home', gamer: 'home', kid: 'out'};
             return {group: g, sky: SKY, fog: [300, 700], update(t, d, v, pr) {
               const who = pr.who || 'hero', bgn = pr.bg || DEF[who] || 'out', c = people[who] || people.hero;
               Object.values(people).forEach(p => p.g.visible = false); Object.keys(bk).forEach(k => bk[k].visible = k === bgn);
