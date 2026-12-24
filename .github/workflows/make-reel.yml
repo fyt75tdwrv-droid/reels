@@ -22,7 +22,7 @@ on:
       story:
         description: "Story (it automatically starts with the intro): [scene] words | [scene] words | ...   (scenes: street house room living stadium bus heli trophy hill)"
         required: true
-        default: "[street dog=1] everybody's dog can talk, except mine. | [street run dog=1] Huss, huss, huss. | [portrait who=mail bg=post face=laugh pose=stand] The mailman's dog tells him all the news every morning. | [portrait who=chef bg=bakery face=wow pose=stand] The baker's dog tells him exactly when the bread is ready. | [portrait who=granny bg=cosy face=laugh pose=stand] And grandma's dog gives her advice, about everything. | [house] But my dog, Biscuit, just sits there, and wags his tail. | [street dog=1] Everyone laughed, and said my dog was broken. | [portrait who=hero face=angry bg=home pose=stand] I told them he's just shy, but secretly, I was getting worried. | [room night=1] Then one night, I heard a tiny voice whispering from the living room. | [street run dog=1 night=1] Huss, huss, huss. I followed it outside, and there was Biscuit, sitting under the moon, talking to a shadow. | [portrait who=hero face=wow bg=out pose=stand] He turned to me and said, shhh, I'm the boss of every dog in this town. | [street dog=1 night=1] And then every dog came out of the dark, and bowed to him. | [portrait who=hero face=wow bg=photos pose=stand] He said, I only stay silent, so the humans never find out our secret. | [portrait who=hero face=smile bg=home pose=stand] So I promised to keep it, and Biscuit wagged his tail, like always. Huss, huss, huss. | [trophy dog=1] The next morning, the dogs gave him a golden bone, for protecting the whole town. | [portrait who=granny bg=cosy face=laugh pose=stand] Even grandma's dog winked at me, and I winked right back. | [street dog=1] Now whenever the town's dogs have a problem, they all look at him. | [street run dog=1] Everybody's dog in this town talks, except mine. He's the boss of them all. Huss."
+        default: "[court wide night=1] everybody stays away from the old basketball court at midnight, because a ghost bounces a ball there, except me. | [court dribble] Huss, huss, huss. | [portrait who=coach bg=out face=angry pose=stand] Coach says anyone who goes there at night, never plays basketball again. | [portrait who=friend bg=out face=wow pose=stand] My best friend swears he heard it, bounce, bounce, bounce, all night long. | [portrait who=rival bg=out face=smirk pose=stand] The star player laughs, and says only losers go near that court. | [house night=1] But I couldn't stop thinking about it. | [room night=1] So at midnight, I grabbed my ball, and sneaked out of my room. | [street run dog=1 night=1] Huss, huss, huss. I ran down the empty street, all the way to the old court. | [court hoop night=1] And then I heard it, bounce, bounce, bounce. | [court shot night=1] A tiny shadow was shooting, and missing every single shot. | [portrait who=kid bg=out face=wow pose=stand] It wasn't a ghost, it was the smallest kid in town, practicing in secret, because everyone laughed at him. | [court dribble night=1] So I passed him the ball, and said, again. | [court shot night=1] Every night after that, we practiced until sunrise. Huss, huss, huss. | [court wide] Weeks later, the big tournament started, and nobody believed in us. | [arena crowd score=48-50] The whole crowd laughed, when the tiny kid walked onto the court. | [arena shot score=48-50] But he caught my pass, and scored from half court, right as the buzzer rang. | [arena cheer score=51-50] The entire town went crazy, and even the star player clapped. | [portrait who=coach bg=out face=laugh pose=stand] Coach said, from now on, the old court stays open all night. | [court cheer] Now the court glows every night, and the whole town is there. | [court dribble night=1] Everybody in this town fears the old court at midnight, except me. I'm the one still passing him the ball. Huss."
       intro:
         description: "Opening words said at the start of every reel (leave empty for none)"
         default: "In this town,"
@@ -774,6 +774,8 @@ jobs:
             granny: o => makeChar(Object.assign({shirt: 0xf1a7c0, pants: 0x8a5a66, hair: 0xf0f0f0, hairStyle: 'old', skin: 0xf3d2b3, shoes: 0x553322, face: 'wow', buttons: 0xffffff}, o)),
             friend: o => makeChar(Object.assign({shirt: 0xe8452c, pants: 0x2f3b52, hair: 0x6b4a2a, hoodie: true, face: 'laugh', hat: 'beanie', hatCol: 0x3b9be0}, o)),
             gamer: o => makeChar(Object.assign({shirt: 0x7a5bd0, pants: 0x2f3b52, hair: 0x222222, hoodie: true, face: 'angry', skin: 0xc68642}, o)),
+            coach: o => makeChar(Object.assign({shirt: 0xd8262d, pants: 0x222222, hair: 0x2b1d12, cap: 0x222222, chest: 'COACH', chestCol: '#ffffff', face: 'angry', shoes: 0xf2f2f2}, o)),
+            rival: o => makeChar(Object.assign({shirt: 0xf2c200, pants: 0x222222, hair: 0x222222, face: 'smirk', skin: 0xc68642, chest: 'MVP', chestCol: '#222222', shoes: 0xd8262d}, o)),
             kid: o => makeChar(Object.assign({shirt: 0x49b36b, pants: 0x35507a, hair: 0xe8b04a, face: 'smirk', scale: 0.85}, o))
           };
           function makeBall(r = 0.95) {
@@ -1487,7 +1489,7 @@ jobs:
             g.add(hero.g);
             const nums = [9, 14, 21, 7, 3];
             for (let i = 0; i < 5; i++) { const r = makeChar({shirt: 0xc62828, pants: 0x9e2222, sock: 0x9e2222, number: String(nums[i]), skin: pick([0xf1c27d, 0xc68642, 0xffdbac]), hair: pick([0xe8b04a, 0x222222, 0x5a3a22]), face: 'smirk', shoes: 0xf2f2f2}); g.add(r.g); reds.push(r); }
-            ['granny', 'chef', 'mail', 'friend', 'gamer'].forEach(k => { const c = CAST[k](); g.add(c.g); folks[k] = c; });
+            ['coach', 'rival', 'kid', 'friend', 'gamer'].forEach(k => { const c = CAST[k](); g.add(c.g); folks[k] = c; });
             const shot = (u, from, to, hgt) => ({x: lerp(from.x, to.x, u), y: lerp(from.y, to.y, u) + Math.sin(u * Math.PI) * hgt, z: lerp(from.z, to.z, u)});
             const RZ = 29.8, RY = 10.0;
             const place = (c, x, z, ry, p, t, y = 0) => { c.g.visible = true; c.g.position.set(x, y, z); c.g.rotation.y = ry; pose(c, p, t); };
@@ -1520,7 +1522,7 @@ jobs:
                 ball.position.set(0, 0.95, 5.2);
                 cams = [[0, 4, 17, 0, 4.4, 2], [-8, 3.4, 14, 0, 5, 3], [7, 6, 15, 0, 4.5, 2], [0, 4.6, 12, 0, 5.2, 3]]; f = {x: 0, z: 2};
               } else if (v === 'gamers') {
-                ['granny', 'chef', 'mail', 'friend', 'gamer'].forEach((k, i) => place(folks[k], -12 + i * 6, 3 + (i % 2) * 0.6, Math.PI + (-2 + i) * 0.04, 'game', t + i * 0.6));
+                ['coach', 'rival', 'kid', 'friend', 'gamer'].forEach((k, i) => place(folks[k], -12 + i * 6, 3 + (i % 2) * 0.6, Math.PI + (-2 + i) * 0.04, 'game', t + i * 0.6));
                 ball.visible = false;
                 cams = [[0, 5, -19, 0, 4.5, 3], [-8, 3.6, -9, -6, 4.8, 3], [8, 3.6, -9, 6, 4.8, 3], [-2, 7, -21, 0, 3, 3]]; f = {x: 0, z: 3};
               } else if (v === 'tally') {
@@ -1531,13 +1533,13 @@ jobs:
                 const u = clamp(t / Math.max(2, d - 0.3), 0, 1), hz = lerp(-22, 20, u), hx = Math.sin(t * 2.1) * 4;
                 place(hero, hx, hz, 0, 'run', t); ball.position.set(hx + 0.8, 0.95 + Math.abs(Math.sin(t * 6)) * 1.8, hz + 3);
                 reds.forEach((r, i) => place(r, -12 + i * 6 + Math.sin(t * 1.4 + i) * 3, hz + 6 + (i % 2) * 5, Math.PI, 'run', t + i * 0.8));
-                ['granny', 'chef', 'mail', 'friend'].forEach((k, i) => place(folks[k], -10 + i * 7 + Math.cos(t * 1.2 + i) * 2, hz - 4 - (i % 2) * 4, 0, 'run', t + i));
+                ['coach', 'rival', 'kid', 'friend'].forEach((k, i) => place(folks[k], -10 + i * 7 + Math.cos(t * 1.2 + i) * 2, hz - 4 - (i % 2) * 4, 0, 'run', t + i));
                 cams = [[hx + 14, 4.4, hz + 4, hx, 4.2, hz + 2], [hx, 3.4, hz + 15, hx, 4.4, hz], [0, 14, hz + 30, hx, 2, hz - 2], [hx - 12, 5, hz - 8, hx, 4.2, hz + 2]]; f = {x: hx, z: hz};
               } else if (v === 'wide') {
                 place(hero, 0, 6, 0, 'dribble', t); ball.position.set(1.2, 0.95 + Math.abs(Math.cos(t * 7.85)) * 2.4, 7.5);
                 cams = [[-30, 30, 50, 0, 4, -4], [-40, 22, 20, 0, 6, 0], [30, 12, 36, 0, 5, -2]]; f = {x: 0, z: 6};
               } else if (v === 'cheer') {
-                place(hero, 0, 8, 0, 'cheer', t); ['granny', 'chef', 'mail', 'friend'].forEach((k, i) => place(folks[k], -9 + i * 6, 6 + (i % 2) * 2, 0, 'cheer', t + i * 0.5));
+                place(hero, 0, 8, 0, 'cheer', t); ['coach', 'rival', 'kid', 'friend'].forEach((k, i) => place(folks[k], -9 + i * 6, 6 + (i % 2) * 2, 0, 'cheer', t + i * 0.5));
                 ball.position.set(0, 12 + Math.sin(t * 3) * 0.5, 8);
                 cams = [[0, 4.4, 22, 0, 5.2, 8], [-10, 6, 20, 0, 5, 8], [9, 5, 20, 0, 5.2, 8]]; f = {x: 0, z: 8};
               } else {
@@ -1572,7 +1574,7 @@ jobs:
             const tbl = new THREE.Group(); tbl.position.set(-22 + 6, 0, -4); g.add(tbl);
             box(tbl, 6, 0.4, 4, 0x6b3f1f, 0, 3.4, 0); box(tbl, 0.6, 3.4, 0.6, 0x4a2a12, -2.6, 1.7, -1.6); box(tbl, 0.6, 3.4, 0.6, 0x4a2a12, 2.6, 1.7, 1.6);
             const cup = (x, c) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1.2, 10), mat(c)); m.position.set(x, 4.2, 0); tbl.add(m); }; cup(-1, 0xe53935); cup(0.4, 0xfdd835);
-            const cast = [CAST.friend({face: 'angry', hat: null, hoodie: true, shirt: 0xe8452c}), HEROH({face: 'smile'}), CAST.gamer({shirt: 0xf26b3a, face: 'laugh', skin: 0xf1c27d}), CAST.chef({hat: null, face: 'angry'})];
+            const cast = [CAST.friend({face: 'angry', hat: null, hoodie: true, shirt: 0xe8452c}), HEROH({face: 'smile'}), CAST.gamer({shirt: 0xf26b3a, face: 'laugh', skin: 0xf1c27d}), CAST.rival({face: 'angry'})];
             cast.forEach(c => g.add(c.g));
             const spots = [-7.5, -2.5, 2.5, 7.5];
             return {group: g, sky: SKY, fog: [300, 700], update(t, d, v, pr) {
@@ -1633,10 +1635,10 @@ jobs:
             box(ow, 60, 0.3, 14, 0xcfccc6, 0, 0.1, 3); woodFence(ow, 0, -9, 50, 0);
             for (let x = -40; x <= 40; x += 25) bigHouse(ow, x, -30, 0);
             skyline(ow, 0, -120, 260);
-            const people = {hero: HEROH(), chef: CAST.chef(), mail: CAST.mail(), granny: CAST.granny(), friend: CAST.friend(), gamer: CAST.gamer(), kid: CAST.kid()};
+            const people = {hero: HEROH(), chef: CAST.chef(), mail: CAST.mail(), granny: CAST.granny(), friend: CAST.friend(), gamer: CAST.gamer(), kid: CAST.kid(), coach: CAST.coach(), rival: CAST.rival()};
             Object.values(people).forEach(c => { c.g.visible = false; g.add(c.g); });
             const stool = box(g, 3.4, 2.4, 3.4, 0x7a4a2a, 0, 1.2, 0); stool.visible = false;
-            const DEF = {hero: 'out', chef: 'bakery', mail: 'post', granny: 'cosy', friend: 'home', gamer: 'home', kid: 'out'};
+            const DEF = {coach: 'out', rival: 'out', hero: 'out', chef: 'bakery', mail: 'post', granny: 'cosy', friend: 'home', gamer: 'home', kid: 'out'};
             return {group: g, sky: SKY, fog: [300, 700], update(t, d, v, pr) {
               const who = pr.who || 'hero', bgn = pr.bg || DEF[who] || 'out', c = people[who] || people.hero;
               Object.values(people).forEach(p => p.g.visible = false); Object.keys(bk).forEach(k => bk[k].visible = k === bgn);
