@@ -22,7 +22,7 @@ on:
       story:
         description: "Story (it automatically starts with the intro): [scene] words | [scene] words | ...   (scenes: street house room living stadium bus heli trophy hill)"
         required: true
-        default: "[court wide night=1] everybody stays away from the old basketball court at midnight, because a ghost bounces a ball there, except me. | [court dribble] Huss, huss, huss. | [portrait who=coach bg=out face=angry pose=stand] Coach says anyone who goes there at night, never plays basketball again. | [portrait who=friend bg=out face=wow pose=stand] My best friend swears he heard it, bounce, bounce, bounce, all night long. | [portrait who=rival bg=out face=smirk pose=stand] The star player laughs, and says only losers go near that court. | [house night=1] But I couldn't stop thinking about it. | [room night=1] So at midnight, I grabbed my ball, and sneaked out of my room. | [street run dog=1 night=1] Huss, huss, huss. I ran down the empty street, all the way to the old court. | [court hoop night=1] And then I heard it, bounce, bounce, bounce. | [court shot night=1] A tiny shadow was shooting, and missing every single shot. | [portrait who=kid bg=out face=wow pose=stand] It wasn't a ghost, it was the smallest kid in town, practicing in secret, because everyone laughed at him. | [court dribble night=1] So I passed him the ball, and said, again. | [court shot night=1] Every night after that, we practiced until sunrise. Huss, huss, huss. | [court wide] Weeks later, the big tournament started, and nobody believed in us. | [arena crowd score=48-50] The whole crowd laughed, when the tiny kid walked onto the court. | [arena shot score=48-50] But he caught my pass, and scored from half court, right as the buzzer rang. | [arena cheer score=51-50] The entire town went crazy, and even the star player clapped. | [portrait who=coach bg=out face=laugh pose=stand] Coach said, from now on, the old court stays open all night. | [court cheer] Now the court glows every night, and the whole town is there. | [court dribble night=1] Everybody in this town fears the old court at midnight, except me. I'm the one still passing him the ball. Huss."
+        default: "[street night=1] everyone goes out partying every Friday night, except me. | [street run night=1] Huss, huss, huss. | [portrait who=friend bg=out face=laugh pose=stand] My best friend begs me every week, come on, it's the best party in town. | [portrait who=rival bg=out face=smirk pose=stand] The star player says nobody has ever missed it. | [portrait who=gamer bg=out face=wow pose=stand] They even say the DJ is a mystery, and nobody has ever seen his face. | [portrait who=hero face=angry bg=out pose=stand] But I always say no, and they call me the most boring kid in town. | [street night=1] So every Friday, the whole town marches off together, laughing at me. | [room night=1] And I stay home alone in my quiet room, at least that's what they think. | [portrait who=hero face=smirk bg=out pose=stand] Because the second they leave, I grab my secret bag. | [street run dog=1 night=1] Huss, huss, huss. I sneak out the back door, and sprint through the shadows. | [party wide night=1] Because the biggest party in the world is waiting, and the whole town is already dancing. | [party crowd night=1] The crowd starts chanting, DJ, DJ, DJ, DJ. | [portrait who=hero face=smile bg=out pose=stand] I pull on my mask, and walk onto the stage. Huss. | [party dj night=1] And when the beat drops, the entire town goes completely wild. | [party dance night=1] My best friend screams my DJ name at the top of his lungs, and he has no idea it's me. | [portrait who=friend bg=out face=wow pose=stand] On Monday he tells me, you missed the best night ever, and I just smile. | [portrait who=rival bg=out face=laugh pose=stand] The star player says the DJ is a legend, and I say, wow, really. | [party wide night=1] Every Friday the party gets bigger, and my secret gets safer. Huss, huss, huss. | [street run night=1] Everybody in this town goes out partying, except me. I'm the one behind the music. Huss."
       intro:
         description: "Opening words said at the start of every reel (leave empty for none)"
         default: "In this town,"
@@ -105,7 +105,7 @@ jobs:
           FPS = 30
           VIDEO_EXT = {".mp4", ".mov", ".mkv", ".webm", ".m4v"}
           HERE = Path(__file__).resolve().parent
-          SCENES = ["hill", "street", "house", "room", "living", "stadium", "bus", "heli", "trophy", "court", "arena", "tv", "portrait", "mug", "rocket"]
+          SCENES = ["hill", "street", "house", "room", "living", "stadium", "bus", "heli", "trophy", "court", "arena", "tv", "portrait", "mug", "rocket", "party"]
           GAP = 0.18      # silence after each line (seconds)
           TAIL = 0.6      # extra video after the last word
 
@@ -722,6 +722,7 @@ jobs:
               const bc = o.hatCol; box(body, 1.62, 0.38, 1.52, bc, 0, 5.33, 0); box(body, 1.58, 0.62, 1.48, bc, 0, 5.78, 0); box(body, 1.3, 0.2, 1.2, bc, 0, 6.18, 0);
               if (o.letter) { const lt = canvasTex(64, 64, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#f2b81c'; c.font = '900 56px Impact, Arial Black, Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(o.letter, 32, 34); }); const lp = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), new THREE.MeshLambertMaterial({map: lt, transparent: true})); lp.position.set(0, 5.74, 0.75); body.add(lp); }
             }
+            if (o.mask) { box(body, 1.66, 0.55, 0.2, 0x111111, 0, 5.12, 0.8); box(body, 1.2, 0.12, 0.22, 0x39e6ff, 0, 5.12, 0.82); }
             if (o.hat === 'band') {
               box(body, 1.64, 0.34, 1.54, o.hatCol, 0, 5.33, 0);
               [[-0.5, 0.1, 0.5], [0, 0.35, 0.6], [0.5, 0.15, 0.45], [-0.25, 0.3, -0.1], [0.3, 0.4, -0.2], [0, 0.2, -0.45]].forEach(([x, h, z], i) => box(body, 0.55, 0.5 + h, 0.55, o.hair, x, 5.85 + h * 0.5, z * 0.8));
@@ -1549,6 +1550,54 @@ jobs:
               const k = cams[cutIdx(t, cams.length, v === 'hoop' ? 1.6 : 2.0)]; look(...k, 60); cullNear([hero, ...reds, ...Object.values(folks)], 9);
             }};
           }
+
+          S.party = () => {
+            const g = new THREE.Group();
+            const BR = [0xff2e93, 0x39e6ff, 0xfff23a, 0x7cff3a, 0xb04dff, 0xff8a2b];
+            // floor, dance tiles that change colour
+            box(g, 400, 1, 400, 0x14102a, 0, -0.55, 0);
+            const tiles = []; for (let i = 0; i < 12; i++) for (let j = 0; j < 9; j++) { const m = new THREE.MeshBasicMaterial({color: BR[(i + j) % 6]}); const b = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.2, 3.1), m); b.position.set(-17 + i * 3.2, 0.05, -6 + j * 3.2); g.add(b); tiles.push(m); }
+            // stage, screen, speakers, truss
+            box(g, 26, 2.4, 9, 0x222233, 0, 1.2, -16); box(g, 26, 0.3, 9.4, 0x39e6ff, 0, 2.5, -16);
+            const scr = new THREE.MeshBasicMaterial({color: 0xff2e93}); box(g, 24, 13, 0.6, scr, 0, 10, -20.5);
+            [-15, 15].forEach(x => { box(g, 5, 9, 4, 0x15151d, x, 4.5, -17); const cone = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.3, 16), mat(0x444455)); cone.rotation.x = Math.PI / 2; cone.position.set(x, 3.5, -14.9); g.add(cone); const c2 = cone.clone(); c2.position.y = 6.6; g.add(c2); });
+            box(g, 28, 0.5, 0.5, 0x888899, 0, 16.5, -13); [-14, 14].forEach(x => box(g, 0.5, 16.5, 0.5, 0x888899, x, 8.2, -13));
+            const beams = []; for (let i = 0; i < 6; i++) { const m = new THREE.MeshBasicMaterial({color: BR[i], transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending}); const b = new THREE.Mesh(new THREE.ConeGeometry(2.2, 30, 14, 1, true), m); b.geometry.translate(0, -15, 0); b.position.set(-11 + i * 4.4, 16.2, -13); g.add(b); beams.push(b); }
+            // disco ball
+            const ct = canvasTex(64, 64, (c, w, h) => { for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { c.fillStyle = (x + y) % 2 ? '#ffffff' : '#9aa3c0'; c.fillRect(x * 8, y * 8, 8, 8); } });
+            const ball = new THREE.Mesh(new THREE.SphereGeometry(2.4, 14, 10), new THREE.MeshBasicMaterial({map: ct})); ball.position.set(0, 15, 0); g.add(ball); box(g, 0.1, 6, 0.1, 0x888899, 0, 19.5, 0);
+            // string lights + balloons
+            const bulbs = []; for (let i = 0; i < 28; i++) { const m = new THREE.MeshBasicMaterial({color: BR[i % 6]}); const b = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 6), m); const x = -34 + i * 2.5; b.position.set(x, 12 + Math.sin(i * 0.9) * 1.2 - Math.abs(Math.sin(i * 0.31)) * 0.6, 12); g.add(b); bulbs.push(m); const b2 = b.clone(); b2.position.z = -8; b2.position.y += 3; g.add(b2); }
+            const balloons = []; for (let i = 0; i < 18; i++) { const bl = new THREE.Mesh(new THREE.SphereGeometry(1.2, 10, 8), new THREE.MeshLambertMaterial({color: BR[i % 6], emissive: BR[i % 6], emissiveIntensity: 0.25})); bl.scale.y = 1.2; bl.position.set(-30 + i * 3.6 + rnd() * 2, 6 + rnd() * 5, -4 + rnd() * 14); bl.userData.ph = rnd() * 6; g.add(bl); balloons.push(bl); }
+            // fence + skyline
+            skyline(g, 0, -60, 260);
+            // confetti
+            const conf = []; for (let i = 0; i < 90; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.05, 0.25), new THREE.MeshBasicMaterial({color: BR[i % 6]})); m.userData = {x: -24 + rnd() * 48, z: -8 + rnd() * 26, ph: rnd() * 20, sp: 2 + rnd() * 2}; g.add(m); conf.push(m); }
+            // dancing crowd
+            const crowd = []; for (let i = 0; i < 46; i++) { const c = makeChar(Object.assign(PEDCOL(), {face: pick(['laugh', 'smile', 'wow', 'smile'])})); const row = Math.floor(i / 12), col = i % 12; c.g.position.set(-16 + col * 3 + (row % 2) * 1.4 + (rnd() - 0.5) * 1.1, 0.3, -3 + row * 3.6 + (rnd() - 0.5) * 1.2); c.g.rotation.y = Math.PI + (rnd() - 0.5) * 0.4; c.ph = rnd() * 6; g.add(c.g); crowd.push(c); }
+            // hero as a masked DJ + friend who screams his name
+            const dj = HEROH({mask: true, face: 'smile'}); dj.g.position.set(0, 2.7, -15.5); g.add(dj.g); box(g, 7, 2.6, 2.2, 0x1a1a24, 0, 3.7, -13.9); box(g, 6.4, 0.15, 1.8, 0x39e6ff, 0, 5.05, -13.9);
+            [-1.6, 1.6].forEach(x => { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.2, 16), mat(0x111111)); d.position.set(x, 5.2, -13.9); g.add(d); });
+            const fr = CAST.friend({hat: null, face: 'wow'}); g.add(fr.g); const l1 = new THREE.PointLight(0xff2e93, 1.6, 90), l2 = new THREE.PointLight(0x39e6ff, 1.6, 90); l1.position.set(-12, 12, 4); l2.position.set(12, 12, 4); g.add(l1, l2);
+            return {group: g, sky: SKY, fog: [260, 600], update(t, d, v, pr, gt) {
+              const bt = gt * 8;                                  // ~ 128 bpm feel
+              tiles.forEach((m, i) => m.color.setHex(BR[(i + Math.floor(bt / 3)) % 6]));
+              scr.color.setHex(BR[Math.floor(bt / 4) % 6]); bulbs.forEach((m, i) => m.color.setHex(BR[(i + Math.floor(bt / 2)) % 6]));
+              beams.forEach((b, i) => { b.rotation.z = Math.sin(gt * 1.3 + i * 1.1) * 0.55; b.rotation.x = Math.cos(gt * 1.1 + i) * 0.35; });
+              ball.rotation.y = gt * 0.8; l1.color.setHex(BR[Math.floor(bt / 5) % 6]); l2.color.setHex(BR[(Math.floor(bt / 5) + 2) % 6]);
+              balloons.forEach(b => { b.position.y += Math.sin(gt * 1.5 + b.userData.ph) * 0.01; });
+              conf.forEach(c => { const u = c.userData; c.position.set(u.x + Math.sin(gt + u.ph) * 2, 24 - ((gt * u.sp + u.ph) % 24), u.z); c.rotation.set(gt * 3 + u.ph, gt * 2, 0); });
+              crowd.forEach((c, i) => { const j = Math.abs(Math.sin(bt * 0.5 + c.ph)); c.g.position.y = 0.3 + j * 0.9; pose(c, 'cheer', t * 1.3 + c.ph); });
+              pose(dj, 'cheer', gt * 1.0); dj.aL.rotation.x = -2.6 + Math.sin(bt * 0.5) * 0.4; dj.aR.rotation.x = -1.2 + Math.sin(bt * 0.5 + 1) * 0.3; dj.g.position.y = 2.7 + Math.abs(Math.sin(bt * 0.5)) * 0.5;
+              fr.g.position.set(-3, 0.3 + Math.abs(Math.sin(bt * 0.5)) * 1.2, 12.5); fr.g.rotation.y = 0; pose(fr, 'cheer', gt * 1.2);
+              const u = clamp(t / Math.max(1, d), 0, 1), V = v || 'wide';
+              if (V === 'crowd') { zoomOverride = 0.85; look(Math.sin(t * 0.5) * 5, 7.2, 24, 0, 6, -12, 66); zoomOverride = null; }
+              else if (V === 'dj') { zoomOverride = 0.8; look(Math.sin(t * 0.8) * 4, 11, 9 - u * 2, 0, 6.5, -15, 62); zoomOverride = null; }
+              else if (V === 'dance') { zoomOverride = 1.0; look(2 + u * 3, 5, 24, -3, 4.5, 12.5, 62); zoomOverride = null; }
+              else { zoomOverride = 0.9; look(Math.cos(t * 0.35 + 1.3) * 22, 15 - u * 2, 40 - u * 6, 0, 5, -8, 62); zoomOverride = null; }
+            }};
+          };
+
           S.court = () => makeCourtScene(false);
           S.arena = () => makeCourtScene(true);
 
