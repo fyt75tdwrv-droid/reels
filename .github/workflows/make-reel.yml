@@ -22,7 +22,7 @@ on:
       story:
         description: "Story (it automatically starts with the intro): [scene] words | [scene] words | ...   (scenes: street house room living stadium bus heli trophy hill)"
         required: true
-        default: "@style theme=dawn hero=blue town=suburb season=spring | [street fly dog=1] every single clock stopped at the same minute this morning, except mine. | [street run] Huss, huss, huss. | [portrait who=friend bg=out face=wow pose=stand] My best friend swore it was still seven fifteen, and he was late for nothing. | [portrait who=kid bg=out face=wow pose=stand] The little kid said breakfast never ends, so he ate cereal all day. | [bus dog=1] The bus driver kept circling the same block, because the timetable was frozen. | [portrait who=professor bg=out face=wow pose=stand] The old professor said time itself had a crack in it somewhere. | [portrait who=professor bg=out face=smile pose=stand] He pointed at the old clock tower, and told me to go and look. | [hill run] Huss, huss, huss. I sprinted up the hill, and the town stood still below me. | [hill sprint] Even the birds hung in the air like tiny statues. | [house night=1] At the tower door, there was a tiny golden key under the mat. | [portrait who=hero face=wow bg=out pose=stand] Inside, one giant gear was stuck, and my only clock was ticking louder than ever. | [portrait who=hero face=smirk bg=out pose=stand] I put my ticking watch inside the gear, and it fit perfectly. | [street night=1] One loud tick rolled through the frozen streets. | [portrait who=kid bg=out face=laugh pose=cheer] The little kid finally finished his cereal, and cheered. | [heli] Then the whole town started moving again, all at once. | [party night=1 wide] They threw a party to celebrate the very first minute of the new day. | [party night=1 dj] I stood behind the music, and counted every beat. | [party night=1 dance] Huss, huss, huss. Nobody was late for anything that night. | [portrait who=coach bg=out face=laugh pose=cheer] Even the coach said it was the best minute of his life. | [street fly dog=1] Every clock in this town stopped, except mine."
+        default: "@style theme=sunset hero=purple town=mixed season=autumn | [street top dog=1] everybody is scared of the three new neighbours, except me. | [street low run] Huss, huss, huss. | [portrait orbit who=wizard bg=out face=smirk pose=stand] On Monday, a wizard moved in, and people say his hat eats socks. | [portrait who=pirate bg=out face=angry pose=stand push] On Tuesday, a pirate moved in, and people say he buries everything. | [portrait who=robot bg=out face=wow pose=stand over] On Wednesday, a robot moved in, and people say it counts your steps. | [street low dog=1] The whole street locked their doors, and pulled down the curtains. | [portrait who=hero face=smirk bg=out pose=stand orbit] But I knocked on all three doors, and brought cookies. | [portrait who=wizard bg=out face=laugh pose=cheer push] The wizard said nobody had ever knocked before. | [portrait who=pirate bg=out face=wow pose=stand over] The pirate cried, and said his treasure was a friend. | [portrait who=robot bg=out face=smile pose=cheer orbit] The robot counted my steps, and said I was the nicest person in town. | [hill run] Huss, huss, huss. Together we climbed the hill to the broken bridge. | [street top run] The whole town had been stuck on the wrong side for years. | [portrait who=wizard bg=out face=wow pose=cheer push] The wizard waved his wand, and the planks floated up by themselves. | [portrait who=pirate bg=out face=angry pose=stand orbit] The pirate tied the ropes with his famous knots. | [portrait who=robot bg=out face=wow pose=stand over] The robot measured everything down to the last millimetre. | [heli] And the new bridge appeared, shining in the sunset. | [party night=1 wide] The whole town came running across it, and they finally said hello. | [party night=1 crowd] Everybody danced with the neighbours they had been afraid of. | [party night=1 dj] Huss, huss, huss. The wizard did the lights, and the robot did the beat. | [portrait who=hero face=laugh bg=out pose=cheer push] Now the best people in town are the ones everybody feared. | [street low dog=1] Everybody was scared of the new neighbours, except me."
       intro:
         description: "Opening words said at the start of every reel (leave empty for none)"
         default: "In this town,"
@@ -732,6 +732,8 @@ jobs:
               const lp = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), new THREE.MeshLambertMaterial({map: lt, transparent: true})); lp.position.set(0, 5.33, 0.78); body.add(lp);
             }
             if (o.hat === 'chef') { box(body, 1.62, 0.4, 1.52, 0xffffff, 0, 5.4, 0); box(body, 1.85, 1.0, 1.75, 0xffffff, 0, 6.1, 0); box(body, 2.05, 0.7, 1.95, 0xffffff, 0, 6.85, 0); }
+            if (o.hat === 'wizard') { box(body, 2.5, 0.14, 2.3, 0x4a2f8a, 0, 5.4, 0); box(body, 1.6, 1.2, 1.5, 0x5b3aa8, 0, 6.0, 0); box(body, 1.1, 1.2, 1.0, 0x5b3aa8, 0, 7.1, 0); box(body, 0.6, 1.1, 0.6, 0x5b3aa8, 0.1, 8.1, 0); box(body, 1.66, 0.25, 1.56, 0xffd23a, 0, 5.7, 0); }
+            if (o.hat === 'pirate') { box(body, 2.7, 0.35, 1.7, 0x1c1c1c, 0, 5.5, 0); box(body, 1.8, 0.9, 1.6, 0x1c1c1c, 0, 6.05, 0); box(body, 0.5, 0.5, 0.1, 0xf2f2f2, 0, 6.0, 0.85); }
             if (o.hat === 'top') { box(body, 2.5, 0.14, 2.3, 0x1c1c1c, 0, 5.4, 0); box(body, 1.5, 1.7, 1.4, 0x1c1c1c, 0, 6.3, 0); box(body, 1.56, 0.3, 1.46, 0xc0272d, 0, 5.72, 0); }
             if (o.bag) { box(body, 1.4, 1.3, 0.75, 0x8a5a2e, 0.95, 2.2, 0.9); box(body, 1.45, 0.45, 0.8, 0x6b4423, 0.95, 2.7, 0.9); const st = box(body, 0.26, 2.75, 0.12, 0x6b4423, 0.12, 3.45, 0.68); st.rotation.z = 0.72; }
             const ctrl = new THREE.Group(); ctrl.position.set(0, 3.3, 1.95); ctrl.visible = false; body.add(ctrl);
@@ -782,6 +784,9 @@ jobs:
             alien: o => makeChar(Object.assign({shirt: 0xb8c2cc, pants: 0x6b7a8a, hair: 0x6ecb4a, skin: 0x6ecb4a, antenna: true, face: 'smile', shoes: 0xe8edf2}, o)),
             director: o => makeChar(Object.assign({shirt: 0x1b1b1b, pants: 0x444444, hair: 0x222222, hat: 'top', chest: 'FILM', chestCol: '#ffd23a', face: 'smirk', shoes: 0x111111}, o)),
             professor: o => makeChar(Object.assign({shirt: 0xf4f6f8, pants: 0x3a4a6a, hair: 0xe6e6e6, face: 'wow', shoes: 0x333333, buttons: true}, o)),
+            wizard: o => makeChar(Object.assign({shirt: 0x5b3aa8, pants: 0x3a2470, hair: 0xf0f0f0, hat: 'wizard', face: 'smirk', shoes: 0xffd23a, chest: '*', chestCol: '#ffd23a'}, o)),
+            pirate: o => makeChar(Object.assign({shirt: 0xf2f2f2, pants: 0x6b2a2a, hair: 0x2b1d12, hat: 'pirate', face: 'angry', shoes: 0x2b1d12, chest: 'ARR', chestCol: '#c0272d'}, o)),
+            robot: o => makeChar(Object.assign({shirt: 0x9aa8b8, pants: 0x6b7a8a, hair: 0x9aa8b8, skin: 0xb9c6d4, antenna: true, face: 'smile', shoes: 0x444444, chest: 'BOT', chestCol: '#1b3a6b'}, o)),
             kid: o => makeChar(Object.assign({shirt: 0x49b36b, pants: 0x35507a, hair: 0xe8b04a, face: 'smirk', scale: 0.85}, o))
           };
           function makeBall(r = 0.95) {
@@ -1324,6 +1329,8 @@ jobs:
               else if (mode === 2) { const cx = x0 - sp * ts - (run ? 20 : 12), side = k % 2 ? 7.5 : 10; cam = [cx, 3 + (k % 3) * 1.4, hz + side, x - 2, 3.4, hz, 58]; }  // still camera by the road, he crosses toward it
               else { cam = [x - 12, 4.4 + (k % 2) * 3, hz + 3 + k, x + 6, 3.4, hz, 60]; }                                                                          // follows from behind-side as he walks away
               if (v === 'fly') { const u = clamp(t / Math.max(1, d), 0, 1), e = u * u * (3 - 2 * u); zoomOverride = 0.8; cam = [x - 4 - 12 * e, lerp(120, 9, e), hz + lerp(14, 20, e), x - 2, lerp(0, 3, e), hz, lerp(70, 64, e)]; }
+              if (v === 'low') cam = [x - 9, 1.3, hz + 2, x, 3.6, hz, 64];
+              if (v === 'top') cam = [x - 2, 32, hz + 5, x, 0, hz, 58];
               // everything above was built on one side of the road; mirror it to the other sidewalk
               hero.g.position.z = -hz; dog.g.position.z = -dog.g.position.z; mbx.scale.z = -1;
               cam[2] = -cam[2]; cam[5] = -cam[5];
@@ -1693,10 +1700,10 @@ jobs:
             box(ow, 60, 0.3, 14, 0xcfccc6, 0, 0.1, 3); woodFence(ow, 0, -9, 50, 0);
             for (let x = -40; x <= 40; x += 25) bigHouse(ow, x, -30, 0);
             skyline(ow, 0, -120, 260);
-            const people = {hero: HEROH(), chef: CAST.chef(), mail: CAST.mail(), granny: CAST.granny(), friend: CAST.friend(), gamer: CAST.gamer(), kid: CAST.kid(), coach: CAST.coach(), rival: CAST.rival(), alien: CAST.alien(), director: CAST.director(), professor: CAST.professor()};
+            const people = {hero: HEROH(), chef: CAST.chef(), mail: CAST.mail(), granny: CAST.granny(), friend: CAST.friend(), gamer: CAST.gamer(), kid: CAST.kid(), coach: CAST.coach(), rival: CAST.rival(), alien: CAST.alien(), director: CAST.director(), professor: CAST.professor(), wizard: CAST.wizard(), pirate: CAST.pirate(), robot: CAST.robot()};
             Object.values(people).forEach(c => { c.g.visible = false; g.add(c.g); });
             const stool = box(g, 3.4, 2.4, 3.4, 0x7a4a2a, 0, 1.2, 0); stool.visible = false;
-            const DEF = {professor: 'out', director: 'out', alien: 'out', coach: 'out', rival: 'out', hero: 'out', chef: 'bakery', mail: 'post', granny: 'cosy', friend: 'home', gamer: 'home', kid: 'out'};
+            const DEF = {wizard: 'out', pirate: 'out', robot: 'out', professor: 'out', director: 'out', alien: 'out', coach: 'out', rival: 'out', hero: 'out', chef: 'bakery', mail: 'post', granny: 'cosy', friend: 'home', gamer: 'home', kid: 'out'};
             return {group: g, sky: SKY, fog: [300, 700], update(t, d, v, pr) {
               const who = pr.who || 'hero', bgn = pr.bg || DEF[who] || 'out', c = people[who] || people.hero;
               Object.values(people).forEach(p => p.g.visible = false); Object.keys(bk).forEach(k => bk[k].visible = k === bgn);
@@ -1706,6 +1713,9 @@ jobs:
               const u = clamp(t / Math.max(1, d), 0, 1), V = v || 'close';
               if (V === 'wide') look(-4 + u * 2, 5, 30 - u * 3, 0, 3.8, 0, 58);
               else if (V === 'low') look(-2 + u * 2, 2.2, 19 - u * 2, 0, 5.2, 0, 58);
+              else if (V === 'over') { zoomOverride = 0.8; look(-3 + u * 3, 13 - u * 3, 13, 0, 3, 0, 60); zoomOverride = null; }
+              else if (V === 'orbit') { const a = -0.9 + u * 1.8; zoomOverride = 0.72; look(Math.sin(a) * 15, 4.4, Math.cos(a) * 15, 0, 4.4, 0, 58); zoomOverride = null; }
+              else if (V === 'push') { zoomOverride = 0.72; look(5, 3.4, 26 - u * 12, 0, 4.4, 0, 58); zoomOverride = null; }
               else { zoomOverride = 0.72; look(Math.sin(t * 0.7) * 1.0, 4.0, 16.5 - u * 3, 0, 4.4 + (sit ? -0.6 : 0), 0, 58); zoomOverride = null; }
             }};
           };
