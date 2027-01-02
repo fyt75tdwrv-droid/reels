@@ -22,7 +22,7 @@ on:
       story:
         description: "Story (it automatically starts with the intro): [scene] words | [scene] words | ...   (scenes: street house room living stadium bus heli trophy hill)"
         required: true
-        default: "@style theme=sunset hero=purple town=mixed season=autumn | [street top dog=1] everybody is scared of the three new neighbours, except me. | [street low run] Huss, huss, huss. | [portrait orbit who=wizard bg=out face=smirk pose=stand] On Monday, a wizard moved in, and people say his hat eats socks. | [portrait who=pirate bg=out face=angry pose=stand push] On Tuesday, a pirate moved in, and people say he buries everything. | [portrait who=robot bg=out face=wow pose=stand over] On Wednesday, a robot moved in, and people say it counts your steps. | [street low dog=1] The whole street locked their doors, and pulled down the curtains. | [portrait who=hero face=smirk bg=out pose=stand orbit] But I knocked on all three doors, and brought cookies. | [portrait who=wizard bg=out face=laugh pose=cheer push] The wizard said nobody had ever knocked before. | [portrait who=pirate bg=out face=wow pose=stand over] The pirate cried, and said his treasure was a friend. | [portrait who=robot bg=out face=smile pose=cheer orbit] The robot counted my steps, and said I was the nicest person in town. | [hill run] Huss, huss, huss. Together we climbed the hill to the broken bridge. | [street top run] The whole town had been stuck on the wrong side for years. | [portrait who=wizard bg=out face=wow pose=cheer push] The wizard waved his wand, and the planks floated up by themselves. | [portrait who=pirate bg=out face=angry pose=stand orbit] The pirate tied the ropes with his famous knots. | [portrait who=robot bg=out face=wow pose=stand over] The robot measured everything down to the last millimetre. | [heli] And the new bridge appeared, shining in the sunset. | [party night=1 wide] The whole town came running across it, and they finally said hello. | [party night=1 crowd] Everybody danced with the neighbours they had been afraid of. | [party night=1 dj] Huss, huss, huss. The wizard did the lights, and the robot did the beat. | [portrait who=hero face=laugh bg=out pose=cheer push] Now the best people in town are the ones everybody feared. | [street low dog=1] Everybody was scared of the new neighbours, except me."
+        default: "@style theme=day hero=orange | [city aerial] the mayor started charging money for gravity, except for me. | [city run] Huss, huss, huss. | [city sign rule=NEW_GRAVITY_TAX price=$1_A_SECOND] On Monday morning, a giant sign appeared on every street. | [city talk who=friend face=wow pose=stand] My best friend said he could not afford it, and his feet left the ground. | [city float] One by one, the whole city started floating up into the sky. | [city talk who=gamer face=sad pose=stand cam=side] The gamer floated past me, still holding his controller. | [city talk who=kid face=wow pose=cheer] The little kid thought it was the best day ever. | [city avenue float=1] Price tags followed everybody, and nobody could get back down. | [city talk who=professor face=wow pose=stand] The old professor shouted that the money machine is under City Hall. | [city run float=1] Huss, huss, huss. I ran down the empty boulevard as fast as I could. | [city hall] At the top of the steps stood the mayor, laughing with his golden chain. | [city talk who=mayor face=smirk pose=stand cam=side] He said everything in this city costs a little bit, even the air. | [city talk who=hero face=angry pose=stand] I said, not anymore, and walked straight inside. | [city vault] Under the floor, there was a secret vault full of glowing coins. | [city button] And in the middle, one big red button, called gravity tax. | [city talk who=hero face=wow pose=stand] I took a deep breath, and pressed it with both hands. | [city float] Everybody in the sky slowly started to come back down. | [city talk who=friend face=laugh pose=cheer] My best friend landed right on his feet, and hugged me. | [party night=1 wide] The whole city threw a party for the first free day in a year. | [party night=1 dance] Huss, huss, huss. Everybody danced, with both feet on the ground. | [city talk who=mayor face=sad pose=stand] Even the mayor said sorry, and paid everybody back. | [city aerial] The mayor charged money for gravity, except for me."
       intro:
         description: "Opening words said at the start of every reel (leave empty for none)"
         default: "In this town,"
@@ -105,7 +105,7 @@ jobs:
           FPS = 30
           VIDEO_EXT = {".mp4", ".mov", ".mkv", ".webm", ".m4v"}
           HERE = Path(__file__).resolve().parent
-          SCENES = ["hill", "street", "house", "room", "living", "stadium", "bus", "heli", "trophy", "court", "arena", "tv", "portrait", "mug", "rocket", "party"]
+          SCENES = ["hill", "street", "house", "room", "living", "stadium", "bus", "heli", "trophy", "court", "arena", "tv", "portrait", "mug", "rocket", "party", "city"]
           GAP = 0.18      # silence after each line (seconds)
           TAIL = 0.6      # extra video after the last word
 
@@ -784,6 +784,7 @@ jobs:
             alien: o => makeChar(Object.assign({shirt: 0xb8c2cc, pants: 0x6b7a8a, hair: 0x6ecb4a, skin: 0x6ecb4a, antenna: true, face: 'smile', shoes: 0xe8edf2}, o)),
             director: o => makeChar(Object.assign({shirt: 0x1b1b1b, pants: 0x444444, hair: 0x222222, hat: 'top', chest: 'FILM', chestCol: '#ffd23a', face: 'smirk', shoes: 0x111111}, o)),
             professor: o => makeChar(Object.assign({shirt: 0xf4f6f8, pants: 0x3a4a6a, hair: 0xe6e6e6, face: 'wow', shoes: 0x333333, buttons: true}, o)),
+            mayor: o => makeChar(Object.assign({shirt: 0x5b2db0, pants: 0x4a2394, hair: 0x222222, hat: 'top', face: 'smirk', shoes: 0x111111, chest: '$', chestCol: '#ffd23a', skin: 0xf3d2b3}, o)),
             wizard: o => makeChar(Object.assign({shirt: 0x5b3aa8, pants: 0x3a2470, hair: 0xf0f0f0, hat: 'wizard', face: 'smirk', shoes: 0xffd23a, chest: '*', chestCol: '#ffd23a'}, o)),
             pirate: o => makeChar(Object.assign({shirt: 0xf2f2f2, pants: 0x6b2a2a, hair: 0x2b1d12, hat: 'pirate', face: 'angry', shoes: 0x2b1d12, chest: 'ARR', chestCol: '#c0272d'}, o)),
             robot: o => makeChar(Object.assign({shirt: 0x9aa8b8, pants: 0x6b7a8a, hair: 0x9aa8b8, skin: 0xb9c6d4, antenna: true, face: 'smile', shoes: 0x444444, chest: 'BOT', chestCol: '#1b3a6b'}, o)),
@@ -1614,6 +1615,108 @@ jobs:
             }};
           };
 
+
+          // ---- downtown boulevard: pastel buildings, glass towers, city hall, neon vault
+          const tagTex = {};
+          function tagMesh(text, col = '#ff3d7f') {
+            const k = text + col; if (!tagTex[k]) tagTex[k] = canvasTex(256, 112, (c, w, h) => {
+              c.fillStyle = col; c.beginPath(); c.roundRect ? c.roundRect(6, 6, w - 12, h - 12, 22) : c.rect(6, 6, w - 12, h - 12); c.fill(); c.lineWidth = 6; c.strokeStyle = '#ffffff'; c.stroke();
+              c.fillStyle = '#ffffff'; c.font = '900 64px Arial Black, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, w / 2, h / 2 + 3); });
+            const m = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 2.3), new THREE.MeshBasicMaterial({map: tagTex[k], transparent: true, side: THREE.DoubleSide})); return m;
+          }
+          S.city = () => {
+            const g = new THREE.Group();
+            const PAST = [0xc9b8ff, 0xf6b8d8, 0xb8e8d0, 0xfff0c2, 0xb8d8ff, 0xffd3b0];
+            box(g, 900, 1, 900, 0xd4d7ea, 0, -0.55, -100);
+            box(g, 16, 0.3, 420, 0x22294a, 0, -0.05, -120);
+            for (let z = 50; z > -240; z -= 9) box(g, 0.5, 0.05, 4, 0xf2c21b, 0, 0.13, z);
+            [-1, 1].forEach(sd => {
+              box(g, 8, 0.5, 420, 0xdfe1ee, sd * 12, 0.0, -120); box(g, 0.4, 0.6, 420, 0xb9bccf, sd * 8.1, 0.05, -120);
+              let z = 60, i = 0;
+              while (z > -215) {
+                const w = 14 + rnd() * 6, h = 16 + rnd() * 24, ci = Math.floor(rnd() * PAST.length), tx = texMat(winTex(PAST[ci])), roof = mat(PAST[ci]);
+                box(g, 18, h, w, [tx, tx, roof, roof, tx, tx], sd * 25, h / 2, z - w / 2);
+                box(g, 0.4, 4.5, w - 1, 0x243a7a, sd * 15.8, 2.6, z - w / 2);
+                box(g, 2.6, 0.4, w - 1, i % 2 ? 0xe8433c : 0x3c7be8, sd * 14.6, 5.3, z - w / 2);
+                if (i % 2 === 0) tree(g, sd * 9.6, z - w / 2, 0.85, 0.3);
+                if (i % 3 === 0) lamp(g, sd * 9.2, z - 2);
+                z -= w + 0.6; i++;
+              }
+            });
+            // glass towers in the distance
+            const glass = canvasTex(64, 256, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#59c6f2'); gr.addColorStop(1, '#8fe0ff'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,.55)'; for (let y = 0; y < h; y += 16) c.fillRect(0, y, w, 3); for (let x = 0; x < w; x += 16) c.fillRect(x, 0, 2, h); });
+            const gm = texMat(glass);
+            [[-44, -150, 120], [-26, -190, 170], [30, -185, 150], [50, -140, 110], [-70, -120, 90], [72, -100, 80], [0, -240, 200]].forEach(([x, z, h]) => box(g, 22, h, 22, gm, x, h / 2, z));
+            // city hall
+            const HZ = -105, stone = 0xf7f7fb;
+            box(g, 70, 1.6, 26, stone, 0, 0.8, HZ); box(g, 62, 1.6, 22, stone, 0, 2.4, HZ); box(g, 56, 1.0, 18, stone, 0, 3.7, HZ);
+            box(g, 52, 17, 14, stone, 0, 12.5, HZ - 2); box(g, 54, 2, 15, stone, 0, 22, HZ - 1.5);
+            for (let i = 0; i < 8; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 17, 14), mat(0xffffff)); c.position.set(-21 + i * 6, 12.5, HZ + 6); g.add(c); }
+            box(g, 50, 1.4, 4, stone, 0, 21.3, HZ + 6); box(g, 40, 1.6, 3.4, stone, 0, 23, HZ + 6); box(g, 26, 1.6, 3.2, stone, 0, 24.6, HZ + 6); box(g, 12, 1.6, 3, stone, 0, 26.2, HZ + 6);
+            box(g, 16, 8, 10, stone, 0, 27.5, HZ - 2);
+            const dome = new THREE.Mesh(new THREE.SphereGeometry(8, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshLambertMaterial({color: 0xf2c21b})); dome.position.set(0, 31.5, HZ - 2); g.add(dome);
+            const emb = new THREE.Mesh(new THREE.SphereGeometry(1.6, 12, 10), basic(0xffd23a)); emb.position.set(0, 24.6, HZ + 8); g.add(emb);
+            box(g, 14, 2, 0.4, 0x2b2f4a, 0, 14, HZ + 5.2);
+            box(g, 4, 9, 0.3, 0x3a2a1a, 0, 7.5, HZ + 5.1);
+            // cast
+            const P = {hero: HEROH()}; ['mayor', 'friend', 'gamer', 'kid', 'wizard', 'pirate', 'robot', 'professor', 'coach', 'rival', 'director', 'alien'].forEach(k => P[k] = CAST[k]());
+            Object.values(P).forEach(c => { c.g.visible = false; g.add(c.g); });
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.2, 8, 28), basic(0xff3ea5)); ring.rotation.x = Math.PI / 2; ring.position.y = 0.3; ring.visible = false; g.add(ring);
+            // floating townspeople (gravity went away)
+            const fl = []; const fk = ['friend', 'gamer', 'kid', 'coach', 'rival', 'director', 'wizard', 'pirate', 'robot', 'professor', 'alien', 'mayor'];
+            const cols = [0xe8452c, 0x3b9be0, 0x7a5bd0, 0xf2c200, 0x49b36b, 0xff6fb5, 0x2fb5a8];
+            for (let i = 0; i < 12; i++) { const c = CAST[fk[i % fk.length]]({shirt: cols[i % cols.length]}); const tg = tagMesh(['-$1', '-$5', '-$2', '-$9', '-$3'][i % 5], i % 2 ? '#ff3d7f' : '#ff7a2b'); g.add(c.g); g.add(tg); c.g.visible = false; tg.visible = false; fl.push({c, tg, x: -9 + ((i * 7) % 19), z: 10 - i * 7, y0: 10 + (i % 5) * 7, sp: 1.3 + (i % 4) * 0.4}); }
+            // vault (far off to the side)
+            const VX = 700, vg = new THREE.Group(); g.add(vg);
+            box(vg, 200, 1, 200, 0x06141a, VX, -0.55, 0); box(vg, 60, 40, 1, 0x0b1c22, VX, 20, -30); box(vg, 1, 40, 60, 0x0b1c22, VX - 30, 20, 0); box(vg, 1, 40, 60, 0x0b1c22, VX + 30, 20, 0); box(vg, 60, 1, 60, 0x081418, VX, 40, 0);
+            const NG = basic(0x2dff9a);
+            for (let i = -28; i <= 28; i += 7) { box(vg, 0.3, 0.05, 60, NG, VX + i, 0.0, 0); box(vg, 60, 0.05, 0.3, NG, VX, 0.0, i); }
+            for (let y = 6; y < 38; y += 8) { box(vg, 60, 0.5, 0.3, NG, VX, y, -29.4); box(vg, 0.3, 0.5, 60, NG, VX - 29.4, y, 0); box(vg, 0.3, 0.5, 60, NG, VX + 29.4, y, 0); }
+            box(vg, 4, 1.2, 4, 0x1c1c26, VX, 0.6, -12); const tube = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 16, 24, 1, true), new THREE.MeshBasicMaterial({color: 0x66ffcc, transparent: true, opacity: 0.22, side: THREE.DoubleSide})); tube.position.set(VX, 9, -22); vg.add(tube);
+            box(vg, 13, 1, 13, 0x1c1c26, VX, 0.6, -22); box(vg, 13, 1, 13, 0x1c1c26, VX, 17.5, -22);
+            for (let i = 0; i < 160; i++) { const cn = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.25, 10), basic(i % 3 ? 0xffc21a : 0xffe066)); const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 5; cn.position.set(VX + Math.cos(a) * r, 1.3 + rnd() * 9 * (1 - r / 7), -22 + Math.sin(a) * r); cn.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); vg.add(cn); }
+            const btn = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.7, 0.8, 20), basic(0xff2030)); btn.position.set(VX, 2.0, -8); vg.add(btn); box(vg, 4.2, 1.3, 4.2, 0x2a2a38, VX, 0.65, -8);
+            const bl = tagMesh('GRAVITY TAX', '#1d2b4a'); bl.scale.set(0.8, 0.6, 1); bl.position.set(VX, 4.2, -8); bl.rotation.x = -0.35; vg.add(bl);
+            // billboard for "new rule" shots
+            const bb = new THREE.Group(); g.add(bb); bb.visible = false; let bbKey = '';
+            const bbMesh = new THREE.Mesh(new THREE.PlaneGeometry(30, 15), new THREE.MeshBasicMaterial({color: 0xffffff})); bb.add(bbMesh); box(bb, 31, 16, 0.6, 0x14182e, 0, 0, -0.5); box(bb, 1, 12, 1, 0x2b2f3a, 0, -13, -0.6);
+            return {group: g, sky: SKY, fog: [200, 520], update(t, d, v, pr, gt) {
+              const u = clamp(t / Math.max(1, d), 0, 1), e = smooth(u);
+              Object.values(P).forEach(c => c.g.visible = false); ring.visible = false; bb.visible = false;
+              const nf = v === 'float' || v === 'aerial' || v === 'avenue' || v === 'run' || v === 'sign' || v === '';
+              fl.forEach((f, i) => { const on = (pr.float === '1' || v === 'float' || v === 'aerial'); f.c.g.visible = on; f.tg.visible = on; if (!on) return; const y = f.y0 + ((gt * f.sp) % 60) * 0.6 + Math.sin(gt + i) * 0.6; f.c.g.position.set(f.x + Math.sin(gt * 0.7 + i) * 1.2, y, f.z); f.c.g.rotation.y = Math.sin(gt * 0.5 + i) * 0.8; pose(f.c, 'cheer', gt + i); f.tg.position.set(f.x, y + 6.2, f.z); f.tg.rotation.y = 0; });
+              const hero = P.hero, who = P[pr.who] || hero;
+              if (v === 'aerial') { zoomOverride = 1; look(lerp(-30, 2, e), lerp(120, 9, e), lerp(70, 34, e), 0, lerp(8, 12, e), -70, lerp(62, 66, e)); zoomOverride = null; return; }
+              if (v === 'float') { zoomOverride = 1; look(Math.sin(t * 0.4) * 2, 3.4, 16, 0, 26, -20 - t, 64); zoomOverride = null; return; }
+              if (v === 'vault' || v === 'button') {
+                const z = v === 'button' ? -2 : Math.max(-2, 16 - 5 * t); hero.g.visible = true; hero.g.position.set(VX, 0, z); hero.g.rotation.y = Math.PI; pose(hero, v === 'button' ? 'stand' : 'walk', t);
+                zoomOverride = 1; if (v === 'button') look(VX + 4, 5.2, 5 - u * 1, VX, 3.2, -8, 60); else look(VX + 4, 5, z + 9, VX, 5, z - 12, 62); zoomOverride = null; return;
+              }
+              if (v === 'sign') {
+                const key = (pr.rule || 'GRAVITY') + '|' + (pr.price || '$1 A SECOND');
+                if (key !== bbKey) { bbKey = key; const tex = canvasTex(1024, 512, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#ff4060'); gr.addColorStop(1, '#d81e4a'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.lineWidth = 18; c.strokeStyle = '#ffd23a'; c.strokeRect(14, 14, w - 28, h - 28); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffe23a'; c.font = '900 120px Arial Black, Arial, sans-serif'; c.fillText('NEW RULE!', w / 2, 120); c.fillStyle = '#ffffff'; c.font = '900 92px Arial Black, Arial, sans-serif'; c.fillText((pr.rule || 'GRAVITY').replace(/_/g, ' ').toUpperCase(), w / 2, 260); c.font = '900 110px Arial Black, Arial, sans-serif'; c.fillText((pr.price || '$1 A SECOND').replace(/_/g, ' ').toUpperCase(), w / 2, 400); }); bbMesh.material.map = tex; bbMesh.material.needsUpdate = true; }
+                bb.visible = true; bb.position.set(0, 13, -30); zoomOverride = 1; look(Math.sin(t) * 1.5, 11 - u, 10 - u * 8, 0, 12.5, -30, 56); zoomOverride = null; return;
+              }
+              if (v === 'hall') {
+                const m = P.mayor; m.g.visible = true; m.g.position.set(1.5, 3.2, HZ + 12); m.g.rotation.y = 0; pose(m, 'cheer', t); if (m.o.face !== 'smirk') m.setFace('smirk');
+                hero.g.visible = !!pr.hero; if (pr.hero) { hero.g.position.set(-3, 0.3, 12 - 3 * t + HZ + 20); hero.g.rotation.y = Math.PI; pose(hero, 'walk', t); }
+                zoomOverride = 1; look(lerp(-8, 2, u), 5.5, HZ + 32 - u * 4, 0, 8, HZ + 6, 58); zoomOverride = null; return;
+              }
+              if (v === 'talk') {
+                who.g.visible = true; who.g.position.set(0, 0, 0); who.g.rotation.y = 0; if (pr.face && who.o.face !== pr.face) who.setFace(pr.face); pose(who, pr.pose || 'stand', t);
+                ring.visible = who === hero || !!pr.ring; ring.position.set(0, 0.3, 0);
+                zoomOverride = 1; const a = (pr.cam === 'side') ? (-0.7 + u * 0.5) : Math.sin(t * 0.5) * 0.1;
+                look(Math.sin(a) * 13, 3.6, Math.cos(a) * 13 - u * 1.5, 0, 4.6, 0, 58); zoomOverride = null;
+                return;
+              }
+              // avenue / run: hero walks toward the camera down the boulevard
+              const sp = v === 'run' ? 10 : 5, z = -38 + sp * t + (v === 'run' ? -25 : 0);
+              hero.g.visible = true; hero.g.position.set(Math.sin(t * 0.8) * 0.6, 0, z); hero.g.rotation.y = 0; pose(hero, v === 'run' ? 'run' : 'walk', t);
+              const w2 = P[pr.who]; if (pr.who && w2 !== hero) { w2.g.visible = true; w2.g.position.set(4.5, 0, z - 1.5); w2.g.rotation.y = 0; pose(w2, 'walk', t + 1); }
+              zoomOverride = 1; look(-3 + u * 3, 3.8, 12 + (v === 'run' ? 16 : 0) + u * 2, 0, 4.2, z - 30, 62); zoomOverride = null;
+            }};
+          };
+
           S.court = () => makeCourtScene(false);
           S.arena = () => makeCourtScene(true);
 
@@ -1700,10 +1803,10 @@ jobs:
             box(ow, 60, 0.3, 14, 0xcfccc6, 0, 0.1, 3); woodFence(ow, 0, -9, 50, 0);
             for (let x = -40; x <= 40; x += 25) bigHouse(ow, x, -30, 0);
             skyline(ow, 0, -120, 260);
-            const people = {hero: HEROH(), chef: CAST.chef(), mail: CAST.mail(), granny: CAST.granny(), friend: CAST.friend(), gamer: CAST.gamer(), kid: CAST.kid(), coach: CAST.coach(), rival: CAST.rival(), alien: CAST.alien(), director: CAST.director(), professor: CAST.professor(), wizard: CAST.wizard(), pirate: CAST.pirate(), robot: CAST.robot()};
+            const people = {hero: HEROH(), chef: CAST.chef(), mail: CAST.mail(), granny: CAST.granny(), friend: CAST.friend(), gamer: CAST.gamer(), kid: CAST.kid(), coach: CAST.coach(), rival: CAST.rival(), alien: CAST.alien(), director: CAST.director(), professor: CAST.professor(), mayor: CAST.mayor(), wizard: CAST.wizard(), pirate: CAST.pirate(), robot: CAST.robot()};
             Object.values(people).forEach(c => { c.g.visible = false; g.add(c.g); });
             const stool = box(g, 3.4, 2.4, 3.4, 0x7a4a2a, 0, 1.2, 0); stool.visible = false;
-            const DEF = {wizard: 'out', pirate: 'out', robot: 'out', professor: 'out', director: 'out', alien: 'out', coach: 'out', rival: 'out', hero: 'out', chef: 'bakery', mail: 'post', granny: 'cosy', friend: 'home', gamer: 'home', kid: 'out'};
+            const DEF = {mayor: 'out', wizard: 'out', pirate: 'out', robot: 'out', professor: 'out', director: 'out', alien: 'out', coach: 'out', rival: 'out', hero: 'out', chef: 'bakery', mail: 'post', granny: 'cosy', friend: 'home', gamer: 'home', kid: 'out'};
             return {group: g, sky: SKY, fog: [300, 700], update(t, d, v, pr) {
               const who = pr.who || 'hero', bgn = pr.bg || DEF[who] || 'out', c = people[who] || people.hero;
               Object.values(people).forEach(p => p.g.visible = false); Object.keys(bk).forEach(k => bk[k].visible = k === bgn);
