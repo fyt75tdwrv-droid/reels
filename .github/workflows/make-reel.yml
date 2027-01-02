@@ -22,7 +22,7 @@ on:
       story:
         description: "Story (it automatically starts with the intro): [scene] words | [scene] words | ...   (scenes: street house room living stadium bus heli trophy hill)"
         required: true
-        default: "@style theme=day hero=orange | [city aerial] the mayor started charging money for gravity, except for me. | [city run] Huss, huss, huss. | [city sign rule=NEW_GRAVITY_TAX price=$1_A_SECOND] On Monday morning, a giant sign appeared on every street. | [city talk who=friend face=wow pose=stand] My best friend said he could not afford it, and his feet left the ground. | [city float] One by one, the whole city started floating up into the sky. | [city talk who=gamer face=sad pose=stand cam=side] The gamer floated past me, still holding his controller. | [city talk who=kid face=wow pose=cheer] The little kid thought it was the best day ever. | [city avenue float=1] Price tags followed everybody, and nobody could get back down. | [city talk who=professor face=wow pose=stand] The old professor shouted that the money machine is under City Hall. | [city run float=1] Huss, huss, huss. I ran down the empty boulevard as fast as I could. | [city hall] At the top of the steps stood the mayor, laughing with his golden chain. | [city talk who=mayor face=smirk pose=stand cam=side] He said everything in this city costs a little bit, even the air. | [city talk who=hero face=angry pose=stand] I said, not anymore, and walked straight inside. | [city vault] Under the floor, there was a secret vault full of glowing coins. | [city button] And in the middle, one big red button, called gravity tax. | [city talk who=hero face=wow pose=stand] I took a deep breath, and pressed it with both hands. | [city float] Everybody in the sky slowly started to come back down. | [city talk who=friend face=laugh pose=cheer] My best friend landed right on his feet, and hugged me. | [party night=1 wide] The whole city threw a party for the first free day in a year. | [party night=1 dance] Huss, huss, huss. Everybody danced, with both feet on the ground. | [city talk who=mayor face=sad pose=stand] Even the mayor said sorry, and paid everybody back. | [city aerial] The mayor charged money for gravity, except for me."
+        default: "@style theme=sunset hero=blue | [city aerial] the mayor put a tax on smiling, and nobody could afford to smile, except me. | [city run] Huss, huss, huss. | [city sign rule=SMILING_TAX price=$5_PER_SMILE] It started on Monday, when a giant red sign appeared on the main street. | [city talk who=coach face=sad pose=stand] The coach used to laugh all day, but now he just stared at his shoes. | [city talk who=pirate face=sad pose=stand cam=side] Even the pirate stopped grinning, because smiling cost him five dollars. | [city avenue who=kid] The little kid kept smiling anyway, so I walked him past the inspectors. | [city talk who=robot face=angry pose=stand] A robot with a scanner counted every single smile in the city. | [city talk who=wizard face=sad pose=stand] The wizard said his magic only works when somebody is happy. | [city run] Huss, huss, huss. So I ran straight to City Hall. | [city hall] The mayor sat on the steps counting coins, and he had not smiled once. | [city talk who=mayor face=angry pose=stand cam=side] He said a serious city is a rich city, and everybody should stop having fun. | [city talk who=hero face=smirk pose=stand] I told him that he forgot one thing, the city had more friends than coins. | [city vault] Under City Hall, the vault was full of coins from every smile. | [city button] And on the pedestal there was one red button, with a sign saying do not press. | [city talk who=hero face=wow pose=stand] I pressed it, and a giant alarm turned into music. | [city talk who=wizard face=wow pose=cheer cam=side] All the coins flew up into the sky, and fell back down on the streets. | [city talk who=kid face=laugh pose=cheer] The little kid grabbed a handful, and laughed the loudest. | [city talk who=robot face=smile pose=cheer cam=side] Even the robot scanner broke, because it could not count that many smiles. | [party night=1 wide] The whole city ran to the square and started to celebrate. | [party night=1 dance] Huss, huss, huss. Everybody danced, and everybody smiled for free. | [city talk who=mayor face=smile pose=cheer] And for the first time ever, the mayor smiled too. | [city aerial] The mayor taxed smiling, but nobody could stop smiling, except him."
       intro:
         description: "Opening words said at the start of every reel (leave empty for none)"
         default: "In this town,"
@@ -60,6 +60,10 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fontconfig espeak-ng
           pip install -U "edge-tts>=7.0.0" gTTS playwright
+          pip install piper-tts || true
+          mkdir -p models
+          curl -fsSL -o models/voice.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/high/en_US-ryan-high.onnx || true
+          curl -fsSL -o models/voice.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/high/en_US-ryan-high.onnx.json || true
           if [ -n "$AUDIO" ]; then pip install "faster-whisper>=1.0.0"; fi
           playwright install --with-deps chromium
           mkdir -p fonts engine out
@@ -233,6 +237,21 @@ jobs:
               return _spread_words(text, duration(out_mp3))
 
 
+          def tts_piper(text, out_mp3):
+              """natural neural voice (Piper) - model files are downloaded by the workflow into models/"""
+              import subprocess
+              model = Path("models/voice.onnx")
+              if not model.exists():
+                  raise RuntimeError("piper model missing")
+              wav = str(out_mp3) + ".wav"
+              r = subprocess.run(["piper", "-m", str(model), "-f", wav, "--length-scale", "0.86", "--sentence-silence", "0.12"],
+                                 input=text.encode(), capture_output=True, timeout=120)
+              if r.returncode != 0 or not Path(wav).exists():
+                  raise RuntimeError("piper failed: " + r.stderr.decode()[-150:])
+              run(["ffmpeg", "-y", "-v", "error", "-i", wav, str(out_mp3)])
+              return _spread_words(text, duration(out_mp3))
+
+
           def tts_espeak(text, out_mp3):
               wav = str(out_mp3) + ".wav"
               run(["espeak-ng", "-v", "en-us", "-s", "165", "-p", "55", "-w", wav, text])
@@ -244,6 +263,7 @@ jobs:
               """test the voices once and use ONE engine for the whole reel: edge (best) -> gtts -> espeak"""
               t = tmp / "probe.mp3"
               for name, fn in (("edge", lambda: tts_edge("Testing the voice.", voice, rate, t)),
+                               ("piper", lambda: tts_piper("Testing the voice.", t)),
                                ("gtts", lambda: tts_gtts("Testing the voice.", t)),
                                ("espeak", lambda: tts_espeak("Testing the voice.", t))):
                   try:
@@ -437,7 +457,7 @@ jobs:
               ap.add_argument("--uppercase", action="store_true")
               ap.add_argument("--engine-dir", default=str(HERE / "engine"))
               ap.add_argument("--render-width", type=int, default=576, help="3D render width (height = 16/9 of it)")
-              ap.add_argument("--tts-engine", default="edge", choices=["edge", "fake", "gtts", "espeak"], help=argparse.SUPPRESS)
+              ap.add_argument("--tts-engine", default="edge", choices=["edge", "fake", "piper", "gtts", "espeak"], help=argparse.SUPPRESS)
               ap.add_argument("--words-json", help=argparse.SUPPRESS)
               a = ap.parse_args()
 
@@ -500,6 +520,8 @@ jobs:
                           mp3 = tmp / f"line{k:02d}.mp3"
                           if engine == "fake":
                               lw = tts_fake(s["text"], mp3)
+                          elif engine == "piper":
+                              lw = tts_piper(s["text"], mp3)
                           elif engine == "gtts":
                               lw = tts_gtts(s["text"], mp3)
                           elif engine == "espeak":
@@ -1630,18 +1652,36 @@ jobs:
             box(g, 900, 1, 900, 0xd4d7ea, 0, -0.55, -100);
             box(g, 16, 0.3, 420, 0x22294a, 0, -0.05, -120);
             for (let z = 50; z > -240; z -= 9) box(g, 0.5, 0.05, 4, 0xf2c21b, 0, 0.13, z);
+            const facs = {};
+            const facade = (ci, fl) => { const k = ci + '_' + fl; if (facs[k]) return facs[k]; const col = '#' + PAST[ci].toString(16).padStart(6, '0');
+              return facs[k] = texMat(canvasTex(256, 64 * (fl + 1), (c, w, h) => {
+                c.fillStyle = col; c.fillRect(0, 0, w, h); const sh = c.createLinearGradient(0, 0, 0, h); sh.addColorStop(0, 'rgba(255,255,255,.18)'); sh.addColorStop(1, 'rgba(0,0,40,.12)'); c.fillStyle = sh; c.fillRect(0, 0, w, h);
+                // ground floor: lit shop window + door + awning
+                c.fillStyle = '#2a3566'; c.fillRect(0, h - 64, w, 64); c.fillStyle = '#ffd98a'; c.fillRect(14, h - 54, 92, 44); c.fillStyle = '#9fe0ff'; c.fillRect(120, h - 54, 60, 44); c.fillStyle = '#ff9fc4'; c.fillRect(192, h - 54, 50, 44);
+                c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(14, h - 54, 92, 6);
+                c.fillStyle = ['#e8433c', '#3c7be8', '#2fb56b'][ci % 3]; c.fillRect(0, h - 72, w, 12); c.fillStyle = '#ffffff'; for (let x = 0; x < w; x += 32) c.fillRect(x, h - 72, 16, 12);
+                // upper floors: framed windows with sills
+                for (let f = 0; f < fl; f++) { const y = f * 64 + 12; for (let x = 20; x < w - 30; x += 58) { c.fillStyle = '#ffffff'; c.fillRect(x - 3, y - 3, 40, 46); c.fillStyle = (f + x) % 3 ? '#6fb4ea' : '#ffe9a8'; c.fillRect(x, y, 34, 40); c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(x, y, 34, 8); c.fillRect(x + 16, y, 2, 40); c.fillStyle = '#f7f7ff'; c.fillRect(x - 5, y + 42, 44, 5); } }
+                c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(0, 0, w, 6);
+              })); };
             [-1, 1].forEach(sd => {
               box(g, 8, 0.5, 420, 0xdfe1ee, sd * 12, 0.0, -120); box(g, 0.4, 0.6, 420, 0xb9bccf, sd * 8.1, 0.05, -120);
               let z = 60, i = 0;
               while (z > -215) {
-                const w = 14 + rnd() * 6, h = 16 + rnd() * 24, ci = Math.floor(rnd() * PAST.length), tx = texMat(winTex(PAST[ci])), roof = mat(PAST[ci]);
-                box(g, 18, h, w, [tx, tx, roof, roof, tx, tx], sd * 25, h / 2, z - w / 2);
-                box(g, 0.4, 4.5, w - 1, 0x243a7a, sd * 15.8, 2.6, z - w / 2);
-                box(g, 2.6, 0.4, w - 1, i % 2 ? 0xe8433c : 0x3c7be8, sd * 14.6, 5.3, z - w / 2);
-                if (i % 2 === 0) tree(g, sd * 9.6, z - w / 2, 0.85, 0.3);
+                const w = 14 + rnd() * 6, fl = 3 + Math.floor(rnd() * 5), h = fl * 5 + 4, ci = Math.floor(rnd() * PAST.length), tx = facade(ci, fl), roof = mat(PAST[ci]);
+                const cz = z - w / 2;
+                box(g, 18, h, w, [tx, tx, roof, roof, tx, tx], sd * 25, h / 2, cz);
+                box(g, 19, 1.0, w + 0.8, 0xffffff, sd * 25, h + 0.5, cz); box(g, 19.6, 0.5, w + 1.2, 0xe4e6f4, sd * 25, h - 0.5, cz);
+                [-1, 1].forEach(k => box(g, 1.2, h, 1.2, 0xffffff, sd * 16.2, h / 2, cz + k * (w / 2 - 0.5)));
+                if (i % 2 === 0) { box(g, 3, 1.6, 3, 0x9aa3b8, sd * 24, h + 1.8, cz + 2); const tk = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 2.6, 12), mat(0x8a6a4a)); tk.position.set(sd * 27, h + 2.3, cz - 2); g.add(tk); }
+                if (i % 2 === 0) tree(g, sd * 9.6, cz, 0.85, 0.3);
                 if (i % 3 === 0) lamp(g, sd * 9.2, z - 2);
+                if (i % 3 === 1) { box(g, 0.9, 1.4, 0.9, 0xd8262d, sd * 9.3, 0.9, cz); box(g, 3, 0.3, 1, 0x7a4e2d, sd * 13.5, 1.1, cz + 2); box(g, 3, 0.9, 0.2, 0x7a4e2d, sd * 13.9, 1.8, cz + 2); }
+                if (i % 4 === 2) { const cc = [0xe8433c, 0x3c7be8, 0xf2c21b, 0x2fb56b][(i >> 1) % 4]; box(g, 3.4, 1.1, 7, cc, sd * 6.6, 1.0, cz); box(g, 3.0, 1.0, 3.6, 0xbfe6ff, sd * 6.6, 2.0, cz - 0.2); [[-1.5, -2.3], [1.5, -2.3], [-1.5, 2.3], [1.5, 2.3]].forEach(([wx, wz]) => box(g, 0.4, 0.9, 0.9, 0x222222, sd * 6.6 + wx, 0.45, cz + wz)); }
                 z -= w + 0.6; i++;
               }
+              // taller second row behind for depth
+              for (let zz = 30, j = 0; zz > -230; zz -= 24, j++) { const h = 45 + rnd() * 35, ci = Math.floor(rnd() * PAST.length), tx = facade(ci, 8); box(g, 22, h, 22, [tx, tx, mat(PAST[ci]), mat(PAST[ci]), tx, tx], sd * 52, h / 2, zz); }
             });
             // glass towers in the distance
             const glass = canvasTex(64, 256, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#59c6f2'); gr.addColorStop(1, '#8fe0ff'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,.55)'; for (let y = 0; y < h; y += 16) c.fillRect(0, y, w, 3); for (let x = 0; x < w; x += 16) c.fillRect(x, 0, 2, h); });
@@ -1660,7 +1700,8 @@ jobs:
             box(g, 4, 9, 0.3, 0x3a2a1a, 0, 7.5, HZ + 5.1);
             // cast
             const P = {hero: HEROH()}; ['mayor', 'friend', 'gamer', 'kid', 'wizard', 'pirate', 'robot', 'professor', 'coach', 'rival', 'director', 'alien'].forEach(k => P[k] = CAST[k]());
-            Object.values(P).forEach(c => { c.g.visible = false; g.add(c.g); });
+            const HS = {hero: 1, mayor: 1.12, friend: 0.95, gamer: 1.0, kid: 0.68, wizard: 1.08, pirate: 1.04, robot: 1.2, professor: 0.96, coach: 1.18, rival: 1.05, director: 1.0, alien: 0.9};
+            Object.keys(P).forEach(k => { P[k].g.visible = false; g.add(P[k].g); P[k].g.scale.setScalar((k === 'hero' ? 0.9 : 1) * (HS[k] || 1) * (k === 'hero' ? 1 : 0.9)); });
             const ring = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.2, 8, 28), basic(0xff3ea5)); ring.rotation.x = Math.PI / 2; ring.position.y = 0.3; ring.visible = false; g.add(ring);
             // floating townspeople (gravity went away)
             const fl = []; const fk = ['friend', 'gamer', 'kid', 'coach', 'rival', 'director', 'wizard', 'pirate', 'robot', 'professor', 'alien', 'mayor'];
@@ -1676,7 +1717,7 @@ jobs:
             box(vg, 13, 1, 13, 0x1c1c26, VX, 0.6, -22); box(vg, 13, 1, 13, 0x1c1c26, VX, 17.5, -22);
             for (let i = 0; i < 160; i++) { const cn = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.25, 10), basic(i % 3 ? 0xffc21a : 0xffe066)); const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 5; cn.position.set(VX + Math.cos(a) * r, 1.3 + rnd() * 9 * (1 - r / 7), -22 + Math.sin(a) * r); cn.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); vg.add(cn); }
             const btn = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.7, 0.8, 20), basic(0xff2030)); btn.position.set(VX, 2.0, -8); vg.add(btn); box(vg, 4.2, 1.3, 4.2, 0x2a2a38, VX, 0.65, -8);
-            const bl = tagMesh('GRAVITY TAX', '#1d2b4a'); bl.scale.set(0.8, 0.6, 1); bl.position.set(VX, 4.2, -8); bl.rotation.x = -0.35; vg.add(bl);
+            const bl = tagMesh('DO NOT PRESS', '#1d2b4a'); bl.scale.set(0.8, 0.6, 1); bl.position.set(VX, 4.2, -8); bl.rotation.x = -0.35; vg.add(bl);
             // billboard for "new rule" shots
             const bb = new THREE.Group(); g.add(bb); bb.visible = false; let bbKey = '';
             const bbMesh = new THREE.Mesh(new THREE.PlaneGeometry(30, 15), new THREE.MeshBasicMaterial({color: 0xffffff})); bb.add(bbMesh); box(bb, 31, 16, 0.6, 0x14182e, 0, 0, -0.5); box(bb, 1, 12, 1, 0x2b2f3a, 0, -13, -0.6);
@@ -1684,7 +1725,7 @@ jobs:
               const u = clamp(t / Math.max(1, d), 0, 1), e = smooth(u);
               Object.values(P).forEach(c => c.g.visible = false); ring.visible = false; bb.visible = false;
               const nf = v === 'float' || v === 'aerial' || v === 'avenue' || v === 'run' || v === 'sign' || v === '';
-              fl.forEach((f, i) => { const on = (pr.float === '1' || v === 'float' || v === 'aerial'); f.c.g.visible = on; f.tg.visible = on; if (!on) return; const y = f.y0 + ((gt * f.sp) % 60) * 0.6 + Math.sin(gt + i) * 0.6; f.c.g.position.set(f.x + Math.sin(gt * 0.7 + i) * 1.2, y, f.z); f.c.g.rotation.y = Math.sin(gt * 0.5 + i) * 0.8; pose(f.c, 'cheer', gt + i); f.tg.position.set(f.x, y + 6.2, f.z); f.tg.rotation.y = 0; });
+              fl.forEach((f, i) => { const on = pr.float === '1'; f.c.g.visible = on; f.tg.visible = on; if (!on) return; const y = f.y0 + ((gt * f.sp) % 60) * 0.6 + Math.sin(gt + i) * 0.6; f.c.g.position.set(f.x + Math.sin(gt * 0.7 + i) * 1.2, y, f.z); f.c.g.rotation.y = Math.sin(gt * 0.5 + i) * 0.8; pose(f.c, 'cheer', gt + i); f.tg.position.set(f.x, y + 6.2, f.z); f.tg.rotation.y = 0; });
               const hero = P.hero, who = P[pr.who] || hero;
               if (v === 'aerial') { zoomOverride = 1; look(lerp(-30, 2, e), lerp(120, 9, e), lerp(70, 34, e), 0, lerp(8, 12, e), -70, lerp(62, 66, e)); zoomOverride = null; return; }
               if (v === 'float') { zoomOverride = 1; look(Math.sin(t * 0.4) * 2, 3.4, 16, 0, 26, -20 - t, 64); zoomOverride = null; return; }
